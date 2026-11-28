@@ -5,7 +5,10 @@ import Foundation
 enum Injected {
     static let baseCSS = """
     /* Make room for the traffic lights. */
-    html:not(.yampir-fullscreen) ytmusic-nav-bar .left-content { padding-left: 70px !important; }
+    /* Room for the traffic lights: shift the whole left group, don't squeeze it (padding made the logo overflow into the search box). */
+    html:not(.yampir-fullscreen) ytmusic-nav-bar .left-content { margin-left: 72px !important; flex-shrink: 0 !important; }
+    /* YouTube reserves 100px on the right; keep the avatar near the window edge. */
+    ytmusic-nav-bar .right-content { padding-right: 16px !important; }
     /* Native-feeling details. */
     html { -webkit-user-select: none; }
     input, textarea, [contenteditable] { -webkit-user-select: text; }

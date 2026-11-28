@@ -39,7 +39,36 @@ final class PlayerWindow: NSWindow, NSWindowDelegate {
         setFrameAutosaveName("YampirMainWindow")
 
         webView.load(URLRequest(url: URL(string: "https://music.youtube.com")!))
+        placeTrafficLights()
     }
+
+    // MARK: Traffic lights
+
+    /// YouTube Music's top bar is 64pt tall; centre the traffic lights on it
+    /// instead of leaving them in the default 28pt title bar.
+    private static let barHeight: CGFloat = 64
+    private static let lightsX: CGFloat = 20, lightsSpacing: CGFloat = 20
+
+    private func placeTrafficLights() {
+        let kinds: [NSWindow.ButtonType] = [.closeButton, .miniaturizeButton, .zoomButton]
+        let buttons = kinds.compactMap { standardWindowButton($0) }
+        guard let first = buttons.first, let container = first.superview?.superview,
+              !styleMask.contains(.fullScreen) else { return }
+        let h = first.frame.height
+        let top = (Self.barHeight - h) / 2
+        var frame = container.frame
+        frame.size.height = top + h
+        frame.origin.y = self.frame.height - frame.size.height
+        container.frame = frame
+        for (i, b) in buttons.enumerated() {
+            b.setFrameOrigin(NSPoint(x: Self.lightsX + CGFloat(i) * Self.lightsSpacing, y: 0))
+        }
+    }
+
+    // AppKit lays the title bar out again on these, so re-apply.
+    func windowDidResize(_ notification: Notification) { placeTrafficLights() }
+    func windowDidBecomeKey(_ notification: Notification) { placeTrafficLights() }
+    func windowDidResignKey(_ notification: Notification) { placeTrafficLights() }
 
     private func pin(_ view: NSView, in root: NSView) {
         view.translatesAutoresizingMaskIntoConstraints = false
@@ -76,5 +105,8 @@ final class PlayerWindow: NSWindow, NSWindowDelegate {
 
     // No traffic lights in full screen, so drop the left padding.
     func windowDidEnterFullScreen(_ notification: Notification) { webView.setFullScreen(true) }
-    func windowDidExitFullScreen(_ notification: Notification) { webView.setFullScreen(false) }
+    func windowDidExitFullScreen(_ notification: Notification) {
+        webView.setFullScreen(false)
+        placeTrafficLights()
+    }
 }
