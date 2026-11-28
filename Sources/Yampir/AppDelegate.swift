@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private let nowPlaying = NowPlaying()
     private var system: SystemNowPlaying!
     private var mini: MiniPlayerController!
+    private let widget = WidgetBridge()
 
     private var player: PlayerWebView { window.webView }
 
@@ -17,7 +18,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
         player.onNowPlaying = { [weak self] data in self?.nowPlaying.update(from: data) }
         player.onReady = { [weak self] in self?.window.hideLoading() }
-        nowPlaying.onChange = { [weak self] in self?.system.update() }
+        nowPlaying.onChange = { [weak self] in
+            guard let self else { return }
+            system.update()
+            widget.update(nowPlaying, theme: ThemeStore.shared.current)
+        }
 
         NSApp.mainMenu = MainMenu.build(app: self, webView: player)
         apply(theme)
@@ -69,6 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         mini.apply(theme: theme)
         // Swiss uses the bundle's icon; the others swap the Dock icon while running.
         NSApp.applicationIconImage = theme == .swiss ? nil : IconRenderer.image(theme, size: 512)
+        widget.update(nowPlaying, theme: theme)
     }
 
     // MARK: Playback
