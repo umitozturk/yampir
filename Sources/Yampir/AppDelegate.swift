@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private var mini: MiniPlayerController!
     private var widget: WidgetBridge!
     private let updater = Updater()
+    private var hotKeys: HotKeys!
 
     private var player: PlayerWebView { window.webView }
 
@@ -18,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         mini = MiniPlayerController(nowPlaying: nowPlaying, controls: player) { [weak self] in self?.showWindow() }
 
         widget = WidgetBridge(controls: player)
+        hotKeys = HotKeys(controls: player)
         player.onNowPlaying = { [weak self] data in self?.nowPlaying.update(from: data) }
         player.onReady = { [weak self] in self?.window.hideLoading() }
         nowPlaying.onChange = { [weak self] in
@@ -34,6 +36,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     }
 
     @objc func checkForUpdates(_ sender: Any?) { updater.checkNow() }
+    @objc func toggleOpenAtLogin(_ sender: Any?) { LoginItem.toggle() }
+    @objc func toggleGlobalShortcuts(_ sender: Any?) { hotKeys.isEnabled.toggle() }
 
     // Closing the window only hides it, so music keeps playing.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
@@ -92,6 +96,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         if item.action == #selector(selectTheme(_:)) {
             item.state = (item.representedObject as? String) == ThemeStore.shared.current.rawValue ? .on : .off
         }
+        if item.action == #selector(toggleOpenAtLogin(_:)) { item.state = LoginItem.isEnabled ? .on : .off }
+        if item.action == #selector(toggleGlobalShortcuts(_:)) { item.state = hotKeys.isEnabled ? .on : .off }
         if item.action == #selector(togglePlay) {
             item.title = nowPlaying.isPlaying ? "Pause" : "Play"
         }

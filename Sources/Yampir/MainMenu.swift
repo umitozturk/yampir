@@ -9,6 +9,7 @@ enum MainMenu {
         main.addSubmenu("Yampir", [
             item("About Yampir", #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
             item("Check for Updates…", #selector(AppDelegate.checkForUpdates(_:)), target: app),
+            item("Open at Login", #selector(AppDelegate.toggleOpenAtLogin(_:)), target: app),
             .separator(),
             item("Hide Yampir", #selector(NSApplication.hide(_:)), "h"),
             item("Hide Others", #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
@@ -47,9 +48,12 @@ enum MainMenu {
         ])
 
         main.addSubmenu("Controls", [
-            item("Play", #selector(AppDelegate.togglePlay), "p", [.command, .option], target: app),
-            item("Next", #selector(AppDelegate.nextTrack), arrow(NSRightArrowFunctionKey), [.command, .option], target: app),
-            item("Previous", #selector(AppDelegate.previousTrack), arrow(NSLeftArrowFunctionKey), [.command, .option], target: app),
+            // Same keys as the global shortcuts, so the menu shows people what works everywhere.
+            item("Play", #selector(AppDelegate.togglePlay), "p", HotKeys.modifiers, target: app),
+            item("Next", #selector(AppDelegate.nextTrack), arrow(NSRightArrowFunctionKey), HotKeys.modifiers, target: app),
+            item("Previous", #selector(AppDelegate.previousTrack), arrow(NSLeftArrowFunctionKey), HotKeys.modifiers, target: app),
+            .separator(),
+            item("Shortcuts Work in All Apps", #selector(AppDelegate.toggleGlobalShortcuts(_:)), target: app),
         ])
 
         let window = main.addSubmenu("Window", [
