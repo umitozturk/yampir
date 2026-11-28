@@ -7,6 +7,27 @@ import WidgetKit
 final class WidgetBridge {
     private var last: WidgetSnapshot?
     private weak var lastCover: NSImage?
+    private var observers: [NSObjectProtocol] = []
+    private weak var controls: PlayerControls?
+
+    /// Listens for the widget's buttons.
+    init(controls: PlayerControls) {
+        self.controls = controls
+        let center = DistributedNotificationCenter.default()
+        for command in PlayerCommand.allCases {
+            observers.append(center.addObserver(forName: command.name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.run(command) }
+            })
+        }
+    }
+
+    private func run(_ command: PlayerCommand) {
+        switch command {
+        case .toggle: controls?.togglePlay()
+        case .next: controls?.next()
+        case .previous: controls?.previous()
+        }
+    }
 
     func update(_ np: NowPlaying, theme: Theme) {
         let snap = WidgetSnapshot(title: np.title, artist: np.artist, isPlaying: np.isPlaying,

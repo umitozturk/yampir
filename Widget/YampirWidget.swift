@@ -55,7 +55,11 @@ struct NowPlayingWidgetView: View {
     // Small: cover on top, one line each of title and artist.
     private func small(_ t: Theme) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            cover(t).frame(width: 74, height: 74)
+            HStack(alignment: .top) {
+                cover(t).frame(width: 74, height: 74)
+                Spacer(minLength: 0)
+                playButton(t, size: 34)
+            }
             Spacer(minLength: 0)
             titles(t, titleSize: 15, lines: 1)
         }
@@ -69,7 +73,9 @@ struct NowPlayingWidgetView: View {
             VStack(alignment: .leading, spacing: 0) {
                 state(t)
                 Spacer(minLength: 0)
-                titles(t, titleSize: t == .swiss ? 22 : 20, lines: 2)
+                titles(t, titleSize: t == .swiss ? 20 : 18, lines: 2)
+                Spacer(minLength: 8)
+                transport(t)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
@@ -89,9 +95,36 @@ struct NowPlayingWidgetView: View {
         }
     }
 
+    private var playing: Bool { entry.snapshot?.isPlaying == true }
+
+    // Previous, play/pause, next. Same shapes as the mini player: a red square in Swiss, round elsewhere.
+    private func transport(_ t: Theme) -> some View {
+        HStack(spacing: 18) {
+            Button(intent: PreviousTrackIntent()) { glyph("backward.fill") }.buttonStyle(.plain)
+            playButton(t, size: 36)
+            Button(intent: NextTrackIntent()) { glyph("forward.fill") }.buttonStyle(.plain)
+        }
+    }
+
+    private func glyph(_ name: String) -> some View {
+        Image(systemName: name).font(.system(size: 15, weight: .bold)).frame(width: 28, height: 28).contentShape(Rectangle())
+    }
+
+    private func playButton(_ t: Theme, size: CGFloat) -> some View {
+        Button(intent: TogglePlayIntent()) {
+            ZStack {
+                if t == .swiss { Rectangle().fill(t.accent) } else { Circle().fill(t.playFill) }
+                Image(systemName: playing ? "pause.fill" : "play.fill")
+                    .font(.system(size: size * 0.38, weight: .bold))
+                    .foregroundStyle(t == .swiss ? Color.white : t.playGlyph)
+            }
+            .frame(width: size, height: size)
+        }
+        .buttonStyle(.plain)
+    }
+
     private func state(_ t: Theme) -> some View {
-        let playing = entry.snapshot?.isPlaying == true
-        return HStack(spacing: 6) {
+        HStack(spacing: 6) {
             Image(systemName: playing ? "play.fill" : "pause.fill").font(.system(size: 9, weight: .bold))
             Text(playing ? "Now playing" : "Paused").font(.system(size: 11, weight: .semibold))
         }

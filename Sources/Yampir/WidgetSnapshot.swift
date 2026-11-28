@@ -27,3 +27,15 @@ struct WidgetSnapshot: Codable, Equatable {
         NSImage(contentsOf: coverURL)
     }
 }
+
+/// Commands from the widget's buttons to the running app. A sandboxed widget may post
+/// distributed notifications (name only, no payload), which is all a command needs.
+enum PlayerCommand: String, CaseIterable {
+    case toggle, next, previous
+
+    var name: Notification.Name { Notification.Name("app.yampir.command.\(rawValue)") }
+
+    func send() {
+        DistributedNotificationCenter.default().postNotificationName(name, object: nil, userInfo: nil, deliverImmediately: true)
+    }
+}

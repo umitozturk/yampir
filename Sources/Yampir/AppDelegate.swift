@@ -6,7 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private let nowPlaying = NowPlaying()
     private var system: SystemNowPlaying!
     private var mini: MiniPlayerController!
-    private let widget = WidgetBridge()
+    private var widget: WidgetBridge!
 
     private var player: PlayerWebView { window.webView }
 
@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         system = SystemNowPlaying(nowPlaying: nowPlaying, controls: player)
         mini = MiniPlayerController(nowPlaying: nowPlaying, controls: player) { [weak self] in self?.showWindow() }
 
+        widget = WidgetBridge(controls: player)
         player.onNowPlaying = { [weak self] data in self?.nowPlaying.update(from: data) }
         player.onReady = { [weak self] in self?.window.hideLoading() }
         nowPlaying.onChange = { [weak self] in
