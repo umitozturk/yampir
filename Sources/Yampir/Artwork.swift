@@ -146,11 +146,11 @@ struct Record: View {
         } else {
             ZStack {
                 Circle().fill(Self.cream)
-                Circle().stroke(Self.cobalt, lineWidth: d * 0.02).frame(width: d * 0.86)
+                // The "y" sits in the upper half so the spindle hole never cuts into it.
                 Text("y")
-                    .font(.system(size: d * 0.62, weight: .black).width(.expanded))
+                    .font(.system(size: d * 0.34, weight: .black).width(.expanded))
                     .foregroundStyle(Self.cobalt)
-                    .offset(y: -d * 0.07)
+                    .offset(y: -d * 0.27)
             }
             .frame(width: d, height: d)
         }

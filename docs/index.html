@@ -7,9 +7,9 @@
 <meta name="description" content="A tiny Mac app for YouTube Music. Free, under 1 MB, with a menu-bar mini player and media keys.">
 <meta property="og:title" content="Yampir">
 <meta property="og:description" content="A tiny Mac app for YouTube Music.">
-<meta property="og:image" content="https://umitozturk.github.io/yampir/assets/icon-swiss.png?v=3">
-<link rel="icon" href="assets/icon-swiss.png?v=3">
-<link rel="apple-touch-icon" href="assets/icon-swiss.png?v=3">
+<meta property="og:image" content="https://umitozturk.github.io/yampir/assets/icon-swiss.png?v=4">
+<link rel="icon" href="assets/icon-swiss.png?v=4">
+<link rel="apple-touch-icon" href="assets/icon-swiss.png?v=4">
 <style>
 /* Layout: one poster hero (a colour block and the name, nothing else competing),
    then a large stage that shows the three looks with the app's real screens.
@@ -53,11 +53,7 @@ img { max-width: 100%; display: block; }
 .top .wrap { display: flex; align-items: center; gap: 24px; height: 54px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; text-decoration: none; }
 .brand img { width: 30px; height: 30px; }
-.dots { margin-left: auto; display: flex; gap: 10px; }
-.dots button { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0; }
-.dots button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
-.dots [data-set="swiss"] { background: #e30613; } .dots [data-set="night"] { background: #2a0910; } .dots [data-set="vinyl"] { background: conic-gradient(#1f2fd0 0 50%, #ff5fae 0); }
-.top .get { font-size: 15px; font-weight: 600; text-decoration: none; padding: 7px 16px; background: var(--accent); color: var(--on-accent); border-radius: var(--radius); }
+.top .get { margin-left: auto; font-size: 15px; font-weight: 600; text-decoration: none; padding: 7px 16px; background: var(--accent); color: var(--on-accent); border-radius: var(--radius); }
 
 /* Hero: block + name. The name changes colour exactly where it crosses the block. */
 .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
@@ -86,7 +82,7 @@ h2 { margin: 0; font: var(--display-style) var(--display-weight) clamp(40px, 5.6
 .tabs button img { width: 36px; height: 36px; }
 .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.stage { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 40px; align-items: center; padding: 48px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.stage { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 40px; align-items: end; padding: 48px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .window { position: relative; border-radius: 10px; overflow: hidden; box-shadow: var(--win-shadow); background: #000; }
 [data-look="swiss"] .window { border-radius: 0; }
 .window::before { content: ""; position: absolute; top: 12px; left: 14px; width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; box-shadow: 20px 0 0 #febc2e, 40px 0 0 #28c840; z-index: 1; }
@@ -94,6 +90,7 @@ h2 { margin: 0; font: var(--display-style) var(--display-weight) clamp(40px, 5.6
 figure { margin: 0; display: grid; gap: 14px; }
 figcaption { font-size: 15px; color: var(--muted); }
 .mini { justify-self: center; width: 100%; max-width: 300px; }
+.mini img { margin: -30px -30px -16px; width: calc(100% + 60px); max-width: none; }
 .looks-note { margin: 24px 0 0; color: var(--muted); font-size: 16px; }
 
 /* Features */
@@ -131,8 +128,11 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
   .name { padding-top: 48px; font-size: 23vw; }
   [data-look="night"] .hero::before { display: none; }
   .looks, .features { padding-block: 64px; }
+  .tabs { gap: 6px; flex-wrap: nowrap; }
+  .tabs button { padding: 6px 12px 6px 6px; font-size: 15px; gap: 8px; }
+  .tabs button img { width: 28px; height: 28px; }
   .stage { grid-template-columns: minmax(0, 1fr); padding: 20px; gap: 28px; }
-  .mini { max-width: 260px; }
+  .mini { max-width: 260px; justify-self: start; }
   .list { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .install .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .support { padding-block: 64px; }
@@ -145,12 +145,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#"><img class="look-icon" src="assets/icon-swiss.png?v=3" alt=""><span>Yampir</span></a>
-    <div class="dots" role="group" aria-label="Look">
-      <button data-set="swiss" aria-pressed="true" title="Swiss"></button>
-      <button data-set="night" aria-pressed="false" title="Night Shift"></button>
-      <button data-set="vinyl" aria-pressed="false" title="Vinyl"></button>
-    </div>
+    <a class="brand" href="#"><img class="look-icon" src="assets/icon-swiss.png?v=4" alt=""><span>Yampir</span></a>
     <a class="get" href="https://github.com/umitozturk/yampir/releases/latest/download/Yampir.dmg">Download</a>
   </div>
 </header>
@@ -175,18 +170,18 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
       <div class="looks-head">
         <h2>Three looks.</h2>
         <div class="tabs" role="group" aria-label="Look">
-          <button data-set="swiss" aria-pressed="true"><img src="assets/icon-swiss.png?v=3" alt="">Swiss</button>
-          <button data-set="night" aria-pressed="false"><img src="assets/icon-night.png?v=3" alt="">Night Shift</button>
-          <button data-set="vinyl" aria-pressed="false"><img src="assets/icon-vinyl.png?v=3" alt="">Vinyl</button>
+          <button data-set="swiss" aria-pressed="true"><img src="assets/icon-swiss.png?v=4" alt="">Swiss</button>
+          <button data-set="night" aria-pressed="false"><img src="assets/icon-night.png?v=4" alt="">Night Shift</button>
+          <button data-set="vinyl" aria-pressed="false"><img src="assets/icon-vinyl.png?v=4" alt="">Vinyl</button>
         </div>
       </div>
       <div class="stage">
         <figure>
-          <div class="window"><img class="look-loading" src="assets/loading-swiss.png?v=3" alt="Yampir's window while YouTube Music loads"></div>
+          <div class="window"><img class="look-loading" src="assets/loading-swiss.png?v=4" alt="Yampir's window while YouTube Music loads"></div>
           <figcaption>The window, while YouTube Music loads.</figcaption>
         </figure>
         <figure class="mini">
-          <img class="look-mini" src="assets/mini-swiss.png?v=3" alt="Yampir's menu-bar mini player playing Dönence by Barış Manço">
+          <img class="look-mini" src="assets/mini-swiss.png?v=4" alt="Yampir's menu-bar mini player playing Dönence by Barış Manço">
           <figcaption>The mini player in your menu bar.</figcaption>
         </figure>
       </div>
@@ -250,9 +245,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
     if (!looks.includes(look)) return;
     document.documentElement.dataset.look = look;
     document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === look)));
-    document.querySelectorAll('.look-icon').forEach(i => i.src = `assets/icon-${look}.png?v=3`);
-    document.querySelectorAll('.look-mini').forEach(i => i.src = `assets/mini-${look}.png?v=3`);
-    document.querySelectorAll('.look-loading').forEach(i => i.src = `assets/loading-${look}.png?v=3`);
+    document.querySelectorAll('.look-icon').forEach(i => i.src = `assets/icon-${look}.png?v=4`);
+    document.querySelectorAll('.look-mini').forEach(i => i.src = `assets/mini-${look}.png?v=4`);
+    document.querySelectorAll('.look-loading').forEach(i => i.src = `assets/loading-${look}.png?v=4`);
     try { localStorage.setItem('look', look); } catch (_) {}
   }
   document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => setLook(b.dataset.set)));

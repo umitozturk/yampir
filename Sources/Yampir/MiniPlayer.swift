@@ -15,17 +15,14 @@ struct MiniPlayerView: View {
     var body: some View {
         let t = theme
         let shape = RoundedRectangle(cornerRadius: t.panelRadius, style: .continuous)
-        VStack(alignment: .leading, spacing: 0) {
-            // Swiss: the cover bleeds to the panel edge like a poster; the others inset it.
-            if t == .swiss { cover(t, size: 300) }
-            VStack(alignment: .leading, spacing: t == .swiss ? 16 : 18) {
-                if t != .swiss { cover(t, size: 256) }
-                titles(t)
-                progress(t)
-                transport(t)
-            }
-            .padding(22)
+        // One hard margin: cover, text and controls all sit on the same 22pt column.
+        VStack(alignment: .leading, spacing: t == .swiss ? 16 : 18) {
+            cover(t, size: 256)
+            titles(t)
+            progress(t)
+            transport(t)
         }
+        .padding(22)
         .frame(width: 300)
         .foregroundStyle(t.ink)
         .background(t.surface, in: shape)
@@ -117,7 +114,7 @@ struct MiniPlayerView: View {
             GeometryReader { g in
                 let shape = RoundedRectangle(cornerRadius: t == .swiss ? 0 : 2, style: .continuous)
                 ZStack(alignment: .leading) {
-                    shape.fill(t.ink.opacity(t == .swiss ? 0.1 : 0.2))
+                    shape.fill(t.ink.opacity(t == .swiss ? 0.1 : t == .night ? 0.32 : 0.2))
                     shape.fill(t.accent).frame(width: g.size.width * fraction)
                 }
                 .contentShape(Rectangle())
@@ -134,7 +131,7 @@ struct MiniPlayerView: View {
                 Text(Self.time(dur))
             }
             .font(.system(size: 12, weight: .medium, design: t == .vinyl ? .rounded : .default).monospacedDigit())
-            .opacity(t == .swiss ? 1 : t.secondaryOpacity)
+            .opacity(t == .swiss ? 0.55 : t.secondaryOpacity)
         }
     }
 
@@ -148,13 +145,21 @@ struct MiniPlayerView: View {
     @ViewBuilder private func transport(_ t: Theme) -> some View {
         Group {
             if t == .swiss {
-                // Three equal square cells on the grid; play is the red one.
-                HStack(spacing: 2) {
-                    cell(symbol: "backward.fill", fill: t.ink.opacity(0.1), glyph: t.ink) { controls?.previous() }
-                    cell(symbol: nowPlaying.isPlaying ? "pause.fill" : "play.fill", fill: t.accent, glyph: .white) { controls?.togglePlay() }
-                    cell(symbol: "forward.fill", fill: t.ink.opacity(0.1), glyph: t.ink) { controls?.next() }
+                // Bare glyphs on white; the red square is the only filled shape.
+                HStack(spacing: 0) {
+                    iconButton("backward.fill") { controls?.previous() }.frame(maxWidth: .infinity)
+                    Button { controls?.togglePlay() } label: {
+                        ZStack {
+                            Rectangle().fill(t.accent)
+                            Image(systemName: nowPlaying.isPlaying ? "pause.fill" : "play.fill")
+                                .font(.system(size: 18, weight: .bold)).foregroundStyle(.white)
+                        }
+                        .frame(width: 52, height: 52)
+                    }
+                    .buttonStyle(.plain)
+                    .frame(maxWidth: .infinity)
+                    iconButton("forward.fill") { controls?.next() }.frame(maxWidth: .infinity)
                 }
-                .frame(height: 48)
             } else {
                 HStack(spacing: 40) {
                     iconButton("backward.fill") { controls?.previous() }
@@ -173,18 +178,6 @@ struct MiniPlayerView: View {
         }
         .disabled(!nowPlaying.hasTrack)
         .opacity(nowPlaying.hasTrack ? 1 : 0.4)
-    }
-
-    private func cell(symbol: String, fill: Color, glyph: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            ZStack {
-                Rectangle().fill(fill)
-                Image(systemName: symbol).font(.system(size: 17, weight: .bold)).foregroundStyle(glyph)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 
     @ViewBuilder private func playGlyph(_ t: Theme) -> some View {
