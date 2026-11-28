@@ -11,118 +11,134 @@
 <link rel="icon" href="assets/icon-swiss.png">
 <link rel="apple-touch-icon" href="assets/icon-swiss.png">
 <style>
-/* Layout: Swiss poster. A hard left block, giant type cropped by it, facts in a strict grid.
-   Each "look" only swaps tokens; structure stays the same. */
+/* Layout: one poster hero (a colour block and the name, nothing else competing),
+   then a large stage that shows the three looks with the app's real screens.
+   Each look only swaps tokens; the structure stays the same. */
 :root {
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
   --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
-  --round: ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", sans-serif;
-  --gutter: max(20px, env(safe-area-inset-left, 0px));
+  --gutter-l: max(20px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(20px, env(safe-area-inset-right, 0px));
+  --split: 38%;
 }
-[data-look="swiss"] { --bg: #ffffff; --ink: #111111; --muted: #6f6f6f; --line: #e6e6e6; --accent: #e30613; --on-accent: #ffffff; --block: #e30613; --display: var(--sans); --display-style: normal; --display-weight: 900; --display-case: uppercase; --radius: 0px; color-scheme: light; }
-[data-look="night"] { --bg: #1d0609; --ink: #f6e9e2; --muted: #c4a59d; --line: #3a161c; --accent: #f4e6d6; --on-accent: #2a0910; --block: #2a0910; --display: var(--serif); --display-style: italic; --display-weight: 600; --display-case: none; --radius: 14px; color-scheme: dark; }
-[data-look="vinyl"] { --bg: #1f2fd0; --ink: #ffffff; --muted: #c9d0ff; --line: #3d57ff; --accent: #ff5fae; --on-accent: #10155c; --block: #ff5fae; --display: var(--round); --display-style: normal; --display-weight: 800; --display-case: lowercase; --radius: 22px; color-scheme: dark; }
+[data-look="swiss"] {
+  --bg: #ffffff; --ink: #111111; --muted: #555555; --line: #e3e3e3; --panel: #f3f3f1;
+  --accent: #e30613; --on-accent: #ffffff; --block: #e30613; --name-on: #ffffff; --name-off: #111111;
+  --display: var(--sans); --display-style: normal; --display-weight: 900; --display-case: uppercase;
+  --radius: 0px; --win-shadow: 10px 10px 0 #111111; color-scheme: light;
+}
+[data-look="night"] {
+  --bg: #1d0609; --ink: #f6e9e2; --muted: #cbb1aa; --line: #3d1a20; --panel: #2a0910;
+  --accent: #f4e6d6; --on-accent: #2a0910; --block: transparent; --name-on: #f6e9e2; --name-off: #f6e9e2;
+  --display: var(--serif); --display-style: italic; --display-weight: 600; --display-case: none;
+  --radius: 14px; --win-shadow: 0 30px 60px rgba(0,0,0,.5); color-scheme: dark;
+}
+[data-look="vinyl"] {
+  --bg: #1f2fd0; --ink: #fff1e0; --muted: #d9d3f0; --line: #3a4ae0; --panel: #1a27b4;
+  --accent: #ff5fae; --on-accent: #1f2fd0; --block: #ff5fae; --name-on: #1f2fd0; --name-off: #fff1e0;
+  --display: var(--sans); --display-style: normal; --display-weight: 900; --display-case: lowercase;
+  --radius: 22px; --win-shadow: 0 24px 50px rgba(8,12,80,.45); color-scheme: dark;
+}
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; transition: background-color .4s, color .4s; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.55 var(--sans); -webkit-font-smoothing: antialiased; transition: background-color .4s, color .4s; }
 a { color: inherit; }
 img { max-width: 100%; display: block; }
-.wrap { max-width: 1180px; margin: 0 auto; padding-left: var(--gutter); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 /* Top bar */
-.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px); border-bottom: 1px solid var(--line); }
-.top .wrap { display: flex; align-items: center; gap: 16px; height: 52px; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; text-decoration: none; }
-.brand img { width: 28px; height: 28px; }
-.looks { margin-left: auto; display: flex; gap: 6px; }
-.looks button { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0; }
-.looks button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
-.looks [data-set="swiss"] { background: #e30613; } .looks [data-set="night"] { background: #2a0910; } .looks [data-set="vinyl"] { background: conic-gradient(#1f2fd0 0 50%, #ff5fae 0); }
-.top .get { font-size: 14px; font-weight: 600; text-decoration: none; padding: 6px 14px; background: var(--accent); color: var(--on-accent); border-radius: var(--radius); }
+.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 24px; height: 54px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; text-decoration: none; }
+.brand img { width: 30px; height: 30px; }
+.dots { margin-left: auto; display: flex; gap: 10px; }
+.dots button { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0; }
+.dots button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.dots [data-set="swiss"] { background: #e30613; } .dots [data-set="night"] { background: #2a0910; } .dots [data-set="vinyl"] { background: conic-gradient(#1f2fd0 0 50%, #ff5fae 0); }
+.top .get { font-size: 15px; font-weight: 600; text-decoration: none; padding: 7px 16px; background: var(--accent); color: var(--on-accent); border-radius: var(--radius); }
 
-/* Hero */
-.hero { position: relative; overflow-x: clip; overflow-y: visible; border-bottom: 1px solid var(--line); z-index: 1; }
-.hero::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 38%; background: var(--block); }
-[data-look="night"] .hero::before { width: 100%; background: radial-gradient(circle at 78% 18%, rgba(244,230,214,.18), transparent 32%), var(--block); }
-[data-look="vinyl"] .hero::before { display: none; }
-.hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 32fr) minmax(0, 30fr); grid-template-rows: auto auto; column-gap: 32px; padding-block: 64px 0; }
-.name { grid-column: 1 / 3; grid-row: 2; margin: 0; align-self: end; font: var(--display-style) var(--display-weight) clamp(96px, 19vw, 250px)/.78 var(--display); letter-spacing: -0.06em; text-transform: var(--display-case); mix-blend-mode: multiply; margin-bottom: -0.1em; padding-top: 48px; }
-[data-look="night"] .name, [data-look="vinyl"] .name { mix-blend-mode: normal; letter-spacing: -0.04em; margin-bottom: 0.2em; }
-.name span { display: block; }
-[data-look="night"] .name span, [data-look="vinyl"] .name span { display: inline; }
-.pitch { grid-column: 2; grid-row: 1; align-self: start; display: grid; gap: 22px; justify-items: start; padding-top: 8px; }
-.pitch p { margin: 0; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; max-width: 18ch; text-wrap: balance; }
+/* Hero: block + name. The name changes colour exactly where it crosses the block. */
+.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+.hero::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--split); background: var(--block); }
+.hero-top { position: relative; padding: 72px var(--gutter-r) 0 calc(var(--split) + 48px); display: grid; gap: 24px; justify-items: start; }
+.pitch { margin: 0; font-size: clamp(28px, 3.2vw, 40px); line-height: 1.12; font-weight: 600; letter-spacing: -0.02em; max-width: 16ch; text-wrap: balance; }
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .btn { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: var(--on-accent); text-decoration: none; font-weight: 700; font-size: 18px; padding: 16px 26px; border-radius: var(--radius); }
 .btn svg { width: 18px; height: 18px; }
-.small { font-size: 14px; color: var(--muted); }
-.mini-shot { grid-column: 3; grid-row: 1 / 3; align-self: end; justify-self: end; width: min(320px, 100%); margin-bottom: -48px; filter: drop-shadow(0 24px 40px rgba(0,0,0,.25)); }
-.hero { padding-bottom: 0; }
-.hero + .wrap .facts { padding-top: 24px; }
-.hero-bg { position: absolute; inset: 0; overflow: hidden; }
-.record { display: none; position: absolute; right: -24%; top: -14%; width: 56%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #ff8fc4 0 15%, #1f2fd0 15.5% 17.5%, transparent 18%), repeating-radial-gradient(circle, #ff5fae 0 5px, #ff6fb6 5px 10px); animation: spin 14s linear infinite; }
-[data-look="vinyl"] .record { display: block; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.meta { font-size: 15px; color: var(--muted); }
+.name { position: relative; margin: 0; padding: 56px var(--gutter-r) 0 var(--gutter-l);
+  font: var(--display-style) var(--display-weight) min(20vw, 290px)/.8 var(--display); letter-spacing: -0.055em; text-transform: var(--display-case);
+  background: linear-gradient(90deg, var(--name-on) 0 var(--split), var(--name-off) var(--split)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  margin-bottom: -0.07em; white-space: nowrap; }
+[data-look="night"] .name, [data-look="vinyl"] .name { letter-spacing: -0.04em; margin-bottom: 0; padding-bottom: .14em; }
 
-/* Facts */
-.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
-.facts div { padding: 28px 0 32px; display: grid; gap: 4px; }
-.facts div + div { padding-left: 24px; border-left: 1px solid var(--line); }
-.facts dt { font-size: 14px; color: var(--muted); }
-.facts dd { margin: 0; font-size: clamp(24px, 3vw, 36px); font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+/* Section rhythm: each section gets its own shape instead of the same headline + list. */
+section { border-bottom: 1px solid var(--line); }
+h2 { margin: 0; font: var(--display-style) var(--display-weight) clamp(40px, 5.6vw, 68px)/.95 var(--display); letter-spacing: -0.035em; text-wrap: balance; }
 
-/* Sections */
-section { padding-block: 88px; border-bottom: 1px solid var(--line); }
-h2 { margin: 0 0 36px; font: var(--display-style) var(--display-weight) clamp(40px, 6vw, 72px)/.95 var(--display); letter-spacing: -0.035em; text-wrap: balance; max-width: 14ch; }
+/* Looks stage */
+.looks { padding-block: 96px; }
+.looks-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tabs button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 999px; border: 1px solid var(--line); font-weight: 600; font-size: 16px; }
+.tabs button img { width: 36px; height: 36px; }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.stage { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 40px; align-items: center; padding: 48px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.window { position: relative; border-radius: 10px; overflow: hidden; box-shadow: var(--win-shadow); background: #000; }
+[data-look="swiss"] .window { border-radius: 0; }
+.window::before { content: ""; position: absolute; top: 12px; left: 14px; width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; box-shadow: 20px 0 0 #febc2e, 40px 0 0 #28c840; z-index: 1; }
+.window img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+figure { margin: 0; display: grid; gap: 14px; }
+figcaption { font-size: 15px; color: var(--muted); }
+.mini { justify-self: center; width: 100%; max-width: 300px; }
+.looks-note { margin: 24px 0 0; color: var(--muted); font-size: 16px; }
 
-.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
-.three button { all: unset; cursor: pointer; display: grid; gap: 14px; justify-items: start; }
-.three button:focus-visible { outline: 3px solid var(--accent); outline-offset: 6px; }
-.three .icon { width: 96px; }
-.three strong { font-size: 20px; }
-.three .shot { width: 100%; max-width: 300px; transition: transform .25s; }
-.three button:hover .shot { transform: translateY(-4px); }
-.three button[aria-pressed="true"] strong::after { content: " — on"; color: var(--muted); font-weight: 500; }
+/* Features */
+.features { padding-block: 96px; }
+.features h2 { margin-bottom: 48px; max-width: 12ch; }
+.list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 40px; margin: 0; padding: 0; list-style: none; }
+.list li { display: grid; gap: 6px; align-content: start; padding-top: 18px; border-top: 2px solid var(--ink); }
+[data-look="night"] .list li, [data-look="vinyl"] .list li { border-top-width: 1px; }
+.list b { font-size: 20px; letter-spacing: -0.01em; }
+.list span { font-size: 17px; color: var(--muted); }
 
-.list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; margin: 0; padding: 0; list-style: none; }
-.list li { padding: 18px 0; border-top: 1px solid var(--line); display: grid; gap: 2px; }
-.list b { font-size: 19px; }
-.list span { color: var(--muted); font-size: 16px; }
+/* Install: a quiet, narrow block */
+.install { padding-block: 72px; }
+.install .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px; }
+.install h3 { margin: 0; font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; }
+.install ol { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; font-size: 18px; }
+.install p { margin: 20px 0 0; color: var(--muted); font-size: 17px; max-width: 58ch; }
 
-.quote { margin: 0; font: italic 600 clamp(48px, 9vw, 120px)/.95 var(--serif); letter-spacing: -0.03em; }
-.quote + p { margin: 28px 0 0; max-width: 46ch; color: var(--muted); font-size: 19px; }
-
-.install ol { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; max-width: 60ch; font-size: 18px; }
-.install p { color: var(--muted); max-width: 60ch; margin: 24px 0 0; }
-
-
-footer { padding-block: 32px 48px; font-size: 14px; color: var(--muted); }
+footer { padding-block: 32px 48px; font-size: 15px; color: var(--muted); }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 
 @media (max-width: 820px) {
-  .hero .wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding-bottom: 32px; }
-  .pitch, .name, .mini-shot { grid-column: 1; grid-row: auto; }
-  .name { order: 2; padding-top: 24px; }
-  .hero::before { width: 100%; height: 60%; inset: auto 0 0 0; }
-  [data-look="night"] .hero::before { height: 100%; }
-  .mini-shot { width: 240px; margin: 16px 0 0; justify-self: start; order: 3; }
-  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .facts div:nth-child(3) { padding-left: 0; border-left: 0; }
-  .facts div:nth-child(n+3) { border-top: 1px solid var(--line); }
-  .three { grid-template-columns: minmax(0, 1fr); }
-  .list { grid-template-columns: minmax(0, 1fr); }
-  section { padding-block: 64px; }
+  :root { --split: 100%; }
+  body { font-size: 17px; }
+  .top .wrap { gap: 14px; }
+  .brand span { display: none; }
+  .hero::before { inset: auto 0 0 0; width: 100%; height: calc(23vw * .95); }
+  .hero-top { padding: 48px var(--gutter-r) 0 var(--gutter-l); }
+  .name { padding-top: 48px; font-size: 23vw; }
+  [data-look="night"] .hero::before { display: none; }
+  .looks, .features { padding-block: 64px; }
+  .stage { grid-template-columns: minmax(0, 1fr); padding: 20px; gap: 28px; }
+  .mini { max-width: 260px; }
+  .list { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .install .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 }
-@media (prefers-reduced-motion: reduce) { .record { animation: none; } * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#"><img class="look-icon" src="assets/icon-swiss.png" alt="">Yampir</a>
-    <div class="looks" role="group" aria-label="Theme">
+    <a class="brand" href="#"><img class="look-icon" src="assets/icon-swiss.png" alt=""><span>Yampir</span></a>
+    <div class="dots" role="group" aria-label="Look">
       <button data-set="swiss" aria-pressed="true" title="Swiss"></button>
       <button data-set="night" aria-pressed="false" title="Night Shift"></button>
       <button data-set="vinyl" aria-pressed="false" title="Vinyl"></button>
@@ -133,43 +149,44 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 
 <main>
   <div class="hero">
-    <div class="hero-bg" aria-hidden="true"><div class="record"></div></div>
-    <div class="wrap">
-      <h1 class="name"><span>Yam</span><span>pir</span></h1>
-      <div class="pitch">
-        <p>YouTube Music as a real Mac app. Small, quiet, yours.</p>
+    <div class="hero-top">
+      <p class="pitch">YouTube Music as a real Mac app. Small, quiet, yours.</p>
+      <div class="cta">
         <a class="btn" href="https://github.com/umitozturk/yampir/releases/latest/download/Yampir.dmg">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m0 0l-4.5-4.5M10 13l4.5-4.5M3 17h14" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>
           Download for Mac
         </a>
-        <span class="small">Free · macOS 14 or later · Apple silicon and Intel</span>
+        <span class="meta">Free · 0.8 MB · macOS 14 or later · Apple silicon and Intel</span>
       </div>
-      <img class="mini-shot look-mini" src="assets/mini-swiss.png" alt="Yampir's menu-bar mini player playing Gülpembe by Barış Manço">
     </div>
+    <h1 class="name">Yampir</h1>
   </div>
 
-  <div class="wrap">
-    <dl class="facts">
-      <div><dt>Download</dt><dd>0.8 MB</dd></div>
-      <div><dt>Price</dt><dd>Free</dd></div>
-      <div><dt>Needs</dt><dd>macOS 14</dd></div>
-      <div><dt>Quit</dt><dd>⌘Q</dd></div>
-    </dl>
-  </div>
-
-  <section>
+  <section class="looks">
     <div class="wrap">
-      <h2>Three looks.</h2>
-      <div class="three">
-        <button data-set="swiss" aria-pressed="true"><img class="icon" src="assets/icon-swiss.png" alt=""><strong>Swiss</strong><img class="shot" src="assets/mini-swiss.png" alt="Mini player in the Swiss look"></button>
-        <button data-set="night" aria-pressed="false"><img class="icon" src="assets/icon-night.png" alt=""><strong>Night Shift</strong><img class="shot" src="assets/mini-night.png" alt="Mini player in the Night Shift look"></button>
-        <button data-set="vinyl" aria-pressed="false"><img class="icon" src="assets/icon-vinyl.png" alt=""><strong>Vinyl</strong><img class="shot" src="assets/mini-vinyl.png" alt="Mini player in the Vinyl look"></button>
+      <div class="looks-head">
+        <h2>Three looks.</h2>
+        <div class="tabs" role="group" aria-label="Look">
+          <button data-set="swiss" aria-pressed="true"><img src="assets/icon-swiss.png" alt="">Swiss</button>
+          <button data-set="night" aria-pressed="false"><img src="assets/icon-night.png" alt="">Night Shift</button>
+          <button data-set="vinyl" aria-pressed="false"><img src="assets/icon-vinyl.png" alt="">Vinyl</button>
+        </div>
       </div>
-      <p class="small" style="margin-top:28px">Switch anytime in View → Theme. The Dock icon follows.</p>
+      <div class="stage">
+        <figure>
+          <div class="window"><img class="look-loading" src="assets/loading-swiss.png" alt="Yampir's window while YouTube Music loads"></div>
+          <figcaption>The window, while YouTube Music loads.</figcaption>
+        </figure>
+        <figure class="mini">
+          <img class="look-mini" src="assets/mini-swiss.png" alt="Yampir's menu-bar mini player playing a song">
+          <figcaption>The mini player in your menu bar.</figcaption>
+        </figure>
+      </div>
+      <p class="looks-note">Swiss is the default. Switch in View → Theme, and the Dock icon changes with it.</p>
     </div>
   </section>
 
-  <section>
+  <section class="features">
     <div class="wrap">
       <h2>What it does.</h2>
       <ul class="list">
@@ -183,25 +200,19 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
     </div>
   </section>
 
-  <section>
-    <div class="wrap">
-      <p class="quote">“Ne yampir adamsın!”</p>
-      <p>My dad says this a lot. Now it's the name of my music player.</p>
-    </div>
-  </section>
-
   <section class="install">
     <div class="wrap">
-      <h2>Opening it the first time.</h2>
-      <ol>
-        <li>Open <b>Yampir.dmg</b> and drag Yampir to Applications.</li>
-        <li>Open Yampir. macOS will say it can't check it for malware.</li>
-        <li>Go to System Settings → Privacy &amp; Security and click <b>Open Anyway</b>.</li>
-      </ol>
-      <p>That warning shows because Yampir isn't notarized by Apple yet. The source code is <a href="https://github.com/umitozturk/yampir">on GitHub</a> if you'd like to check it or build it yourself.</p>
+      <h3>Opening it the first time</h3>
+      <div>
+        <ol>
+          <li>Open <b>Yampir.dmg</b> and drag Yampir to Applications.</li>
+          <li>Open Yampir. macOS will say it can't check it for malware.</li>
+          <li>Go to System Settings → Privacy &amp; Security and click <b>Open Anyway</b>.</li>
+        </ol>
+        <p>That warning shows because Yampir isn't notarized by Apple yet. The source code is <a href="https://github.com/umitozturk/yampir">on GitHub</a> if you'd like to check it or build it yourself.</p>
+      </div>
     </div>
   </section>
-
 </main>
 
 <footer>
@@ -220,6 +231,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
     document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === look)));
     document.querySelectorAll('.look-icon').forEach(i => i.src = `assets/icon-${look}.png`);
     document.querySelectorAll('.look-mini').forEach(i => i.src = `assets/mini-${look}.png`);
+    document.querySelectorAll('.look-loading').forEach(i => i.src = `assets/loading-${look}.png`);
     try { localStorage.setItem('look', look); } catch (_) {}
   }
   document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => setLook(b.dataset.set)));

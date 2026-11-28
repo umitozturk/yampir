@@ -1,23 +1,61 @@
 import AppKit
 import SwiftUI
 
-// MARK: Shared shapes
+// MARK: Swiss
 
-/// Two fangs: straight from the gum line, then a curved taper to a point.
-/// Night Shift's signature: icon, pause button, menu bar, loading screen.
-struct Fangs: Shape {
+/// Bold geometric Y with flat top and bottom. The stem is centred in the rect.
+struct SwissY: Shape {
     func path(in r: CGRect) -> Path {
-        let bw = r.width * 0.4, h = r.height
-        var p = Path()
-        for x in [r.minX, r.maxX - bw] {
-            p.move(to: CGPoint(x: x, y: r.minY))
-            p.addLine(to: CGPoint(x: x + bw, y: r.minY))
-            p.addLine(to: CGPoint(x: x + bw, y: r.minY + h * 0.42))
-            p.addQuadCurve(to: CGPoint(x: x + bw * 0.5, y: r.maxY), control: CGPoint(x: x + bw, y: r.minY + h * 0.82))
-            p.addQuadCurve(to: CGPoint(x: x, y: r.minY + h * 0.42), control: CGPoint(x: x, y: r.minY + h * 0.82))
-            p.closeSubpath()
+        let w = r.width * 0.26
+        let fork = CGPoint(x: r.midX, y: r.minY + r.height * 0.46)
+        var stroke = Path()
+        stroke.move(to: CGPoint(x: r.minX, y: r.minY - w))
+        stroke.addLine(to: fork)
+        stroke.addLine(to: CGPoint(x: r.maxX, y: r.minY - w))
+        stroke.move(to: fork)
+        stroke.addLine(to: CGPoint(x: r.midX, y: r.maxY + w))
+        let thick = stroke.strokedPath(StrokeStyle(lineWidth: w, lineCap: .square, lineJoin: .miter))
+        return thick.intersection(Path(r))
+    }
+}
+
+// MARK: Night Shift
+
+/// A sagging upper lip and two canines, drawn as one continuous shape.
+struct FangMarkShape: Shape {
+    static let aspect: CGFloat = 0.66 // height / width
+
+    func path(in r: CGRect) -> Path {
+        let w = r.width
+        let band = w * 0.075, sag = w * 0.12
+        let y0 = r.minY + band / 2
+        func lipY(_ x: CGFloat) -> CGFloat {
+            let t = (x - r.minX) / w
+            return y0 + 4 * t * (1 - t) * sag
         }
-        return p
+        var lip = Path()
+        lip.move(to: CGPoint(x: r.minX + band / 2, y: lipY(r.minX + band / 2)))
+        lip.addQuadCurve(to: CGPoint(x: r.maxX - band / 2, y: lipY(r.maxX - band / 2)),
+                         control: CGPoint(x: r.midX, y: y0 + 2 * sag))
+        var shape = lip.strokedPath(StrokeStyle(lineWidth: band, lineCap: .round))
+
+        let cw = w * 0.17, ch = w * 0.5
+        for cx in [r.minX + w * 0.33, r.minX + w * 0.67] {
+            let top = lipY(cx) - band * 0.2
+            var canine = Canine().path(in: CGRect(x: cx - cw / 2, y: top, width: cw, height: ch))
+            if cx > r.midX {
+                canine = canine.applying(CGAffineTransform(translationX: 2 * cx, y: 0).scaledBy(x: -1, y: 1))
+            }
+            shape = shape.union(canine)
+        }
+        return shape
+    }
+
+    /// Tip of the right canine, in points for a mark of the given width.
+    static func rightTip(width w: CGFloat) -> CGPoint {
+        let band = w * 0.075, sag = w * 0.12, t: CGFloat = 0.67
+        let top = band / 2 + 4 * t * (1 - t) * sag - band * 0.2
+        return CGPoint(x: w * 0.67 - w * 0.17 * 0.06, y: top + w * 0.5)
     }
 }
 
@@ -38,72 +76,83 @@ struct Canine: Shape {
     }
 }
 
-/// A smiling upper lip with two canines near its ends: the Night Shift mark.
 struct FangMark: View {
     var color: Color
     var body: some View {
-        GeometryReader { g in
-            let w = g.size.width
-            let lip = Path { p in
-                p.move(to: CGPoint(x: 0, y: 0))
-                p.addQuadCurve(to: CGPoint(x: w, y: 0), control: CGPoint(x: w / 2, y: w * 0.22))
-            }
-            ZStack(alignment: .topLeading) {
-                lip.stroke(color, style: StrokeStyle(lineWidth: w * 0.045, lineCap: .round))
-                Canine().fill(color).frame(width: w * 0.15, height: w * 0.34).offset(x: w * 0.24, y: w * 0.06)
-                Canine().fill(color).frame(width: w * 0.15, height: w * 0.34).scaleEffect(x: -1).offset(x: w * 0.61, y: w * 0.06)
-            }
-        }
-        .aspectRatio(1 / 0.42, contentMode: .fit)
+        FangMarkShape().fill(color).aspectRatio(1 / FangMarkShape.aspect, contentMode: .fit)
     }
 }
 
-/// A pink record. Grooves and label turn with `angle`; the sheen stays put like real light.
+/// A falling drop.
+struct Drop: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: r.midX, y: r.minY))
+        p.addCurve(to: CGPoint(x: r.midX, y: r.maxY),
+                   control1: CGPoint(x: r.midX + r.width * 0.15, y: r.minY + r.height * 0.35),
+                   control2: CGPoint(x: r.maxX + r.width * 0.1, y: r.maxY))
+        p.addCurve(to: CGPoint(x: r.midX, y: r.minY),
+                   control1: CGPoint(x: r.minX - r.width * 0.1, y: r.maxY),
+                   control2: CGPoint(x: r.midX - r.width * 0.15, y: r.minY + r.height * 0.35))
+        return p
+    }
+}
+
+// MARK: Vinyl
+
+/// A pink record. Grooves and label turn with `angle`.
+/// The label shows album art when given, otherwise Yampir's own printed label.
 struct Record: View {
     var art: NSImage? = nil
     var angle: Angle = .zero
 
-    /// Groove radii (fraction of diameter); the wider gaps read as track breaks.
+    static let pink = Color(hex: "#FF5FAE")
+    static let cream = Color(hex: "#FFF1E0")
+    static let cobalt = Color(hex: "#1F2FD0")
+
+    /// Groove radii (fraction of diameter); the heavier rings read as track breaks.
     private static let grooves: [(CGFloat, Bool)] = [
-        (0.56, false), (0.60, false), (0.64, false), (0.70, true), (0.74, false),
-        (0.78, false), (0.85, true), (0.89, false), (0.93, false), (0.975, false),
+        (0.5, false), (0.55, false), (0.61, true), (0.66, false), (0.71, false),
+        (0.79, true), (0.84, false), (0.89, false), (0.95, false),
     ]
 
     var body: some View {
         GeometryReader { g in
             let s = min(g.size.width, g.size.height)
             ZStack {
-                Circle().fill(Color(hex: "#FF5FAE"))
+                Circle().fill(Self.pink)
                 ZStack {
                     ForEach(Self.grooves.indices, id: \.self) { i in
                         let (r, gap) = Self.grooves[i]
-                        Circle().stroke(Color.black.opacity(gap ? 0.22 : 0.11), lineWidth: s * (gap ? 0.008 : 0.003))
+                        Circle().stroke(Color(hex: "#9C1758").opacity(gap ? 0.5 : 0.22), lineWidth: s * (gap ? 0.007 : 0.0035))
                             .frame(width: s * r)
                     }
-                    Group {
-                        if let art {
-                            Image(nsImage: art).resizable().scaledToFill()
-                        } else {
-                            Color.white
-                        }
-                    }
-                    .frame(width: s * 0.5, height: s * 0.5)
-                    .clipShape(Circle())
+                    label(s)
                 }
                 .rotationEffect(angle)
-                Circle().fill(AngularGradient(
-                    gradient: Gradient(stops: [
-                        .init(color: .clear, location: 0),
-                        .init(color: .white.opacity(0.32), location: 0.06),
-                        .init(color: .clear, location: 0.14),
-                        .init(color: .clear, location: 1),
-                    ]),
-                    center: .center, angle: .degrees(-70)))
-                Circle().fill(Color(hex: "#1F2FD0")).frame(width: s * 0.035)
+                Circle().fill(Self.cobalt).frame(width: s * 0.03)
             }
             .frame(width: s, height: s)
             .clipShape(Circle())
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    @ViewBuilder private func label(_ s: CGFloat) -> some View {
+        let d = s * 0.4
+        if let art {
+            Image(nsImage: art).resizable().scaledToFill()
+                .frame(width: d, height: d).clipShape(Circle())
+        } else {
+            ZStack {
+                Circle().fill(Self.cream)
+                Circle().stroke(Self.cobalt, lineWidth: d * 0.02).frame(width: d * 0.86)
+                Text("y")
+                    .font(.system(size: d * 0.62, weight: .black).width(.expanded))
+                    .foregroundStyle(Self.cobalt)
+                    .offset(y: -d * 0.07)
+            }
+            .frame(width: d, height: d)
         }
     }
 }
@@ -118,7 +167,14 @@ struct AppIcon: View {
     var body: some View {
         content
             .frame(width: 824, height: 824)
+            .overlay(
+                // Faint material: a lit top edge, as on Apple's flat icons.
+                shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.45), .white.opacity(0)],
+                                                  startPoint: .top, endPoint: .center), lineWidth: 5)
+                    .blendMode(.plusLighter)
+            )
             .clipShape(shape)
+            .compositingGroup()
             .shadow(color: .black.opacity(0.28), radius: 14, y: 10)
             .frame(width: 1024, height: 1024)
     }
@@ -126,26 +182,27 @@ struct AppIcon: View {
     @ViewBuilder private var content: some View {
         switch theme {
         case .swiss:
-            // The loading poster in miniature: red block, white field, one black Y cropped at the bottom.
-            ZStack(alignment: .bottomLeading) {
-                Color.white
-                Color(hex: "#E30613").frame(width: 824 * 0.42)
-                Text("Y")
-                    .font(.system(size: 860, weight: .black))
-                    .foregroundStyle(Color(hex: "#111111"))
-                    .fixedSize()
-                    .offset(x: 70, y: 200)
+            // Red block ends exactly at the centre of the Y's stem; the Y is cropped at the bottom.
+            let split: CGFloat = 824 * 0.42
+            let yWidth: CGFloat = 520
+            ZStack(alignment: .topLeading) {
+                Color(hex: "#FAFAF8")
+                Color(hex: "#E30613").frame(width: split)
+                SwissY().fill(Color(hex: "#111111"))
+                    .frame(width: yWidth, height: 660)
+                    .offset(x: split - yWidth / 2, y: 196)
             }
-            .frame(width: 824, height: 824, alignment: .bottomLeading)
+            .frame(width: 824, height: 824, alignment: .topLeading)
+            .clipped()
         case .night:
             ZStack {
                 theme.surface
-                FangMark(color: Color(hex: "#F6E9E2")).frame(width: 560).offset(y: 20)
+                FangMark(color: Color(hex: "#F6E9E2")).frame(width: 600).offset(y: 24)
             }
         case .vinyl:
             ZStack {
                 theme.surface
-                Record().frame(width: 640, height: 640)
+                Record().frame(width: 650, height: 650)
             }
         }
     }
@@ -175,15 +232,8 @@ enum StatusGlyph {
                 p.move(to: NSPoint(x: 9, y: 9.5)); p.line(to: NSPoint(x: 9, y: 15.5))
                 p.stroke()
             case .night:
-                NSBezierPath(roundedRect: NSRect(x: 2, y: 3, width: 14, height: 1.6), xRadius: 0.8, yRadius: 0.8).fill()
-                for x: CGFloat in [4.6, 9.6] {
-                    let p = NSBezierPath()
-                    p.move(to: NSPoint(x: x, y: 4)); p.line(to: NSPoint(x: x + 3.8, y: 4))
-                    p.line(to: NSPoint(x: x + 3.8, y: 8.5))
-                    p.curve(to: NSPoint(x: x + 1.9, y: 15), controlPoint1: NSPoint(x: x + 3.8, y: 12), controlPoint2: NSPoint(x: x + 2.6, y: 14))
-                    p.curve(to: NSPoint(x: x, y: 8.5), controlPoint1: NSPoint(x: x + 1.2, y: 14), controlPoint2: NSPoint(x: x, y: 12))
-                    p.close(); p.fill()
-                }
+                let mark = FangMarkShape().path(in: CGRect(x: 1, y: 4, width: 16, height: 16 * FangMarkShape.aspect))
+                NSBezierPath(cgPath: mark.cgPath).fill()
             case .vinyl:
                 let p = NSBezierPath(ovalIn: r.insetBy(dx: 2, dy: 2))
                 p.append(NSBezierPath(ovalIn: r.insetBy(dx: 7.2, dy: 7.2)))

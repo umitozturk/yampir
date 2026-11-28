@@ -13,7 +13,7 @@ dmg: build
 # Copy rendered icons and screenshots into the website
 site-assets: build
     mkdir -p docs/assets
-    cp build/assets/icon-*.png build/assets/mini-*.png docs/assets/
+    cp build/assets/icon-*.png build/assets/mini-*.png build/assets/loading-*.png docs/assets/
 
 # Remove build output
 clean:

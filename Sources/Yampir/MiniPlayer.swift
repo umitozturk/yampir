@@ -15,15 +15,17 @@ struct MiniPlayerView: View {
     var body: some View {
         let t = theme
         let shape = RoundedRectangle(cornerRadius: t.panelRadius, style: .continuous)
-        VStack(alignment: .leading, spacing: t == .swiss ? 16 : 18) {
-            artwork(t)
-                .onTapGesture(perform: openApp)
-                .help("Open Yampir")
-            titles(t)
-            progress(t)
-            transport(t)
+        VStack(alignment: .leading, spacing: 0) {
+            // Swiss: the cover bleeds to the panel edge like a poster; the others inset it.
+            if t == .swiss { cover(t, size: 300) }
+            VStack(alignment: .leading, spacing: t == .swiss ? 16 : 18) {
+                if t != .swiss { cover(t, size: 256) }
+                titles(t)
+                progress(t)
+                transport(t)
+            }
+            .padding(22)
         }
-        .padding(22)
         .frame(width: 300)
         .foregroundStyle(t.ink)
         .background(t.surface, in: shape)
@@ -32,12 +34,18 @@ struct MiniPlayerView: View {
 
     // MARK: Artwork
 
-    @ViewBuilder private func artwork(_ t: Theme) -> some View {
+    private func cover(_ t: Theme, size: CGFloat) -> some View {
+        artwork(t, size: size)
+            .onTapGesture(perform: openApp)
+            .help("Open Yampir")
+    }
+
+    @ViewBuilder private func artwork(_ t: Theme, size: CGFloat) -> some View {
         let art = nowPlaying.artwork
         switch t {
         case .vinyl:
             spinning { angle in Record(art: art, angle: angle) }
-                .frame(width: 256, height: 256)
+                .frame(width: size, height: size)
         case .swiss, .night:
             ZStack {
                 if let art {
@@ -47,9 +55,10 @@ struct MiniPlayerView: View {
                     Image(nsImage: StatusGlyph.image(t)).resizable().frame(width: 40, height: 40).opacity(0.25)
                 }
             }
-            .frame(width: 256, height: 256)
+            .frame(width: size, height: size)
             // Concentric with the panel: panel radius minus the 22pt inset.
             .clipShape(RoundedRectangle(cornerRadius: max(0, t.panelRadius - 22), style: .continuous))
+            .clipped()
         }
     }
 
@@ -122,8 +131,7 @@ struct MiniPlayerView: View {
             HStack {
                 Text(Self.time(pos))
                 Spacer()
-                // Swiss shows time remaining at full black; the others show total, secondary.
-                Text(t == .swiss ? "−" + Self.time(max(0, dur - pos)) : Self.time(dur))
+                Text(Self.time(dur))
             }
             .font(.system(size: 12, weight: .medium, design: t == .vinyl ? .rounded : .default).monospacedDigit())
             .opacity(t == .swiss ? 1 : t.secondaryOpacity)
@@ -142,9 +150,9 @@ struct MiniPlayerView: View {
             if t == .swiss {
                 // Three equal square cells on the grid; play is the red one.
                 HStack(spacing: 2) {
-                    cell(symbol: "backward.fill", fill: t.ink.opacity(0.06), glyph: t.ink) { controls?.previous() }
+                    cell(symbol: "backward.fill", fill: t.ink.opacity(0.1), glyph: t.ink) { controls?.previous() }
                     cell(symbol: nowPlaying.isPlaying ? "pause.fill" : "play.fill", fill: t.accent, glyph: .white) { controls?.togglePlay() }
-                    cell(symbol: "forward.fill", fill: t.ink.opacity(0.06), glyph: t.ink) { controls?.next() }
+                    cell(symbol: "forward.fill", fill: t.ink.opacity(0.1), glyph: t.ink) { controls?.next() }
                 }
                 .frame(height: 48)
             } else {
@@ -182,8 +190,6 @@ struct MiniPlayerView: View {
     @ViewBuilder private func playGlyph(_ t: Theme) -> some View {
         if !nowPlaying.isPlaying {
             Image(systemName: "play.fill").font(.system(size: 20, weight: .bold)).offset(x: 2)
-        } else if t == .night {
-            Fangs().frame(width: 15, height: 18).offset(y: 1)
         } else {
             Image(systemName: "pause.fill").font(.system(size: 20, weight: .bold))
         }

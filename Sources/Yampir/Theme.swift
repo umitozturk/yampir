@@ -30,7 +30,7 @@ enum Theme: String, CaseIterable, Identifiable {
         switch self { case .swiss: "#FFFFFF"; case .night: "#2A0910"; case .vinyl: "#1F2FD0" }
     }
     var inkHex: String {
-        switch self { case .swiss: "#111111"; case .night: "#F6E9E2"; case .vinyl: "#FFFFFF" }
+        switch self { case .swiss: "#111111"; case .night: "#F6E9E2"; case .vinyl: "#FFF1E0" }
     }
     /// Selected item in YouTube Music's sidebar.
     var selectionHex: String {
@@ -52,17 +52,17 @@ enum Theme: String, CaseIterable, Identifiable {
     }
     /// Opacity of secondary text (artist, times) on the theme surface.
     var secondaryOpacity: Double {
-        switch self { case .swiss: 0.6; case .night: 0.7; case .vinyl: 0.75 }
+        switch self { case .swiss: 0.72; case .night: 0.7; case .vinyl: 0.78 }
     }
     /// Mini player play button: fill and glyph.
-    var playFill: Color { self == .vinyl ? .white : accent }
+    var playFill: Color { self == .vinyl ? ink : accent }
     var playGlyph: Color { self == .vinyl ? surface : onAccent }
 
     var titleFont: Font {
         switch self {
         case .swiss: .system(size: 19, weight: .black)
         case .night: .system(size: 23, weight: .semibold, design: .serif).italic()
-        case .vinyl: .system(size: 21, weight: .heavy, design: .rounded)
+        case .vinyl: .system(size: 21, weight: .black).width(.expanded)
         }
     }
 }
