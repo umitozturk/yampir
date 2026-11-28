@@ -21,6 +21,10 @@ public sealed partial class MainWindow : Window
     private readonly Image loading = new() { Stretch = Stretch.UniformToFill };
     private readonly Theme theme;
     private bool loadingHidden;
+    private bool isPlaying;
+    private HotKeys? hotKeys;
+
+    private nint Hwnd => Win32Interop.GetWindowFromWindowId(AppWindow.Id);
 
     public MainWindow()
     {
@@ -51,7 +55,37 @@ public sealed partial class MainWindow : Window
         Content = root;
         SetTitleBar(noDragStrip);
 
+        // Closing while music plays only hides the window, so the music keeps going.
+        // Opening Yampir again brings it back (see App). Closing while paused quits.
+        AppWindow.Closing += (_, e) =>
+        {
+            if (!isPlaying) return;
+            e.Cancel = true;
+            AppWindow.Hide();
+        };
+
+        hotKeys = new HotKeys(Hwnd, key => _ = Run(key switch
+        {
+            HotKeys.Key.Next => "next",
+            HotKeys.Key.Previous => "previous",
+            _ => "toggle",
+        }));
+
         _ = InitAsync();
+    }
+
+    /// Brings the window back, e.g. when Yampir is opened again while it's already running.
+    public void ShowAndFocus()
+    {
+        AppWindow.Show();
+        if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } p) p.Restore();
+        Activate();
+    }
+
+    /// Calls one of the page's player controls (window.__yampir in Injected).
+    private async Task Run(string command)
+    {
+        if (web.CoreWebView2 is { } core) await core.ExecuteScriptAsync($"window.__yampir && window.__yampir.{command}()");
     }
 
     private async Task InitAsync()
@@ -86,9 +120,12 @@ public sealed partial class MainWindow : Window
             case "ready":
                 HideLoading();
                 break;
+            case "nowPlaying":
+                isPlaying = root.GetProperty("body").GetProperty("playing").GetBoolean();
+                break;
             case "drag":
                 if (root.GetProperty("body").GetString() == "double") ToggleMaximize();
-                else Native.StartWindowDrag(Win32Interop.GetWindowFromWindowId(AppWindow.Id));
+                else Native.StartWindowDrag(Hwnd);
                 break;
         }
     }
@@ -127,8 +164,20 @@ public sealed partial class MainWindow : Window
 }
 
 /// The few Win32 calls WinUI doesn't cover.
-internal static partial class Native
+internal static unsafe partial class Native
 {
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool RegisterHotKey(nint hWnd, int id, uint modifiers, uint vk);
+
+    [LibraryImport("comctl32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool SetWindowSubclass(nint hWnd,
+        delegate* unmanaged[Stdcall]<nint, uint, nint, nint, nuint, nuint, nint> proc, nuint id, nuint refData);
+
+    [LibraryImport("comctl32.dll")]
+    public static partial nint DefSubclassProc(nint hWnd, uint msg, nint wParam, nint lParam);
+
     private const uint WM_NCLBUTTONDOWN = 0x00A1;
     private const nint HTCAPTION = 2;
 

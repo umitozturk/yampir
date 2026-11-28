@@ -1,14 +1,17 @@
+using System.Runtime.InteropServices;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using Microsoft.Windows.AppLifecycle;
 
 namespace Yampir;
 
-public static class Program
+public static partial class Program
 {
     [STAThread]
     public static void Main()
     {
         WinRT.ComWrappersSupport.InitializeComWrappers();
+        if (RedirectToRunningInstance()) return;
         Application.Start(p =>
         {
             SynchronizationContext.SetSynchronizationContext(
@@ -16,4 +19,26 @@ public static class Program
             _ = new App();
         });
     }
+
+    /// One Yampir at a time: a second launch hands over to the running one (which shows its
+    /// window) and exits. Waits the way Microsoft's sample does, pumping COM while it waits.
+    private static bool RedirectToRunningInstance()
+    {
+        var main = AppInstance.FindOrRegisterForKey("yampir-main");
+        if (main.IsCurrent) return false;
+
+        var args = AppInstance.GetCurrent().GetActivatedEventArgs();
+        using var done = new ManualResetEvent(false);
+        Task.Run(() =>
+        {
+            main.RedirectActivationToAsync(args).AsTask().Wait();
+            done.Set();
+        });
+        var handle = done.SafeWaitHandle.DangerousGetHandle();
+        CoWaitForMultipleObjects(0, uint.MaxValue, 1, [handle], out _);
+        return true;
+    }
+
+    [LibraryImport("ole32.dll")]
+    private static partial int CoWaitForMultipleObjects(uint flags, uint timeout, uint count, nint[] handles, out uint index);
 }
