@@ -4,6 +4,9 @@ build:
 
 # Build and launch the app
 dev: build
+    # macOS keeps running the old widget after a rebuild; restart it so the new one loads.
+    -pkill -f YampirWidget.appex
+    -killall chronod
     open build/Yampir.app
 
 # Build the downloadable build/Yampir.dmg
