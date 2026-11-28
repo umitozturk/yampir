@@ -27,7 +27,7 @@ Icons and screenshots are drawn in code (`Sources/Yampir/Artwork.swift`) and ren
 
 ```sh
 just dmg
-gh release create v0.1.0 build/Yampir.dmg --title "Yampir 0.1.0"
+gh release create vX.Y.Z build/Yampir.dmg --title "Yampir X.Y.Z"
 ```
 
 The website's download button points at the latest release's `Yampir.dmg`.
