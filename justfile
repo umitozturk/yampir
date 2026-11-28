@@ -14,6 +14,7 @@ dmg: build
 site-assets: build
     mkdir -p docs/assets
     cp build/assets/icon-*.png build/assets/mini-*.png build/assets/loading-*.png docs/assets/
+    ./scripts/render-widgets.sh
 
 # Remove build output
 clean:
