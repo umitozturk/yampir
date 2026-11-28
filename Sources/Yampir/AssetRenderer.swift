@@ -20,7 +20,7 @@ enum AssetRenderer {
         }
 
         let sample = NowPlaying()
-        sample.setSample(title: "Afterglow", artist: "Nova Lane",
+        sample.setSample(title: "Dönence", artist: "Barış Manço",
                          artwork: render(SampleCover(), scale: 2) ?? NSImage(), position: 102, duration: 249, playing: true)
         let frozen = Date(timeIntervalSinceReferenceDate: 3.4)
 

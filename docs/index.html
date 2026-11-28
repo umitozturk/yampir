@@ -7,9 +7,9 @@
 <meta name="description" content="A tiny Mac app for YouTube Music. Free, under 1 MB, with a menu-bar mini player and media keys.">
 <meta property="og:title" content="Yampir">
 <meta property="og:description" content="A tiny Mac app for YouTube Music.">
-<meta property="og:image" content="https://umitozturk.github.io/yampir/assets/icon-swiss.png">
-<link rel="icon" href="assets/icon-swiss.png">
-<link rel="apple-touch-icon" href="assets/icon-swiss.png">
+<meta property="og:image" content="https://umitozturk.github.io/yampir/assets/icon-swiss.png?v=3">
+<link rel="icon" href="assets/icon-swiss.png?v=3">
+<link rel="apple-touch-icon" href="assets/icon-swiss.png?v=3">
 <style>
 /* Layout: one poster hero (a colour block and the name, nothing else competing),
    then a large stage that shows the three looks with the app's real screens.
@@ -137,7 +137,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#"><img class="look-icon" src="assets/icon-swiss.png" alt=""><span>Yampir</span></a>
+    <a class="brand" href="#"><img class="look-icon" src="assets/icon-swiss.png?v=3" alt=""><span>Yampir</span></a>
     <div class="dots" role="group" aria-label="Look">
       <button data-set="swiss" aria-pressed="true" title="Swiss"></button>
       <button data-set="night" aria-pressed="false" title="Night Shift"></button>
@@ -167,18 +167,18 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
       <div class="looks-head">
         <h2>Three looks.</h2>
         <div class="tabs" role="group" aria-label="Look">
-          <button data-set="swiss" aria-pressed="true"><img src="assets/icon-swiss.png" alt="">Swiss</button>
-          <button data-set="night" aria-pressed="false"><img src="assets/icon-night.png" alt="">Night Shift</button>
-          <button data-set="vinyl" aria-pressed="false"><img src="assets/icon-vinyl.png" alt="">Vinyl</button>
+          <button data-set="swiss" aria-pressed="true"><img src="assets/icon-swiss.png?v=3" alt="">Swiss</button>
+          <button data-set="night" aria-pressed="false"><img src="assets/icon-night.png?v=3" alt="">Night Shift</button>
+          <button data-set="vinyl" aria-pressed="false"><img src="assets/icon-vinyl.png?v=3" alt="">Vinyl</button>
         </div>
       </div>
       <div class="stage">
         <figure>
-          <div class="window"><img class="look-loading" src="assets/loading-swiss.png" alt="Yampir's window while YouTube Music loads"></div>
+          <div class="window"><img class="look-loading" src="assets/loading-swiss.png?v=3" alt="Yampir's window while YouTube Music loads"></div>
           <figcaption>The window, while YouTube Music loads.</figcaption>
         </figure>
         <figure class="mini">
-          <img class="look-mini" src="assets/mini-swiss.png" alt="Yampir's menu-bar mini player playing a song">
+          <img class="look-mini" src="assets/mini-swiss.png?v=3" alt="Yampir's menu-bar mini player playing Dönence by Barış Manço">
           <figcaption>The mini player in your menu bar.</figcaption>
         </figure>
       </div>
@@ -229,9 +229,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
     if (!looks.includes(look)) return;
     document.documentElement.dataset.look = look;
     document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === look)));
-    document.querySelectorAll('.look-icon').forEach(i => i.src = `assets/icon-${look}.png`);
-    document.querySelectorAll('.look-mini').forEach(i => i.src = `assets/mini-${look}.png`);
-    document.querySelectorAll('.look-loading').forEach(i => i.src = `assets/loading-${look}.png`);
+    document.querySelectorAll('.look-icon').forEach(i => i.src = `assets/icon-${look}.png?v=3`);
+    document.querySelectorAll('.look-mini').forEach(i => i.src = `assets/mini-${look}.png?v=3`);
+    document.querySelectorAll('.look-loading').forEach(i => i.src = `assets/loading-${look}.png?v=3`);
     try { localStorage.setItem('look', look); } catch (_) {}
   }
   document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => setLook(b.dataset.set)));
