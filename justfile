@@ -1,0 +1,20 @@
+# Build build/Yampir.app (universal, with icon)
+build:
+    ./scripts/bundle.sh
+
+# Build and launch the app
+dev: build
+    open build/Yampir.app
+
+# Build the downloadable build/Yampir.dmg
+dmg: build
+    ./scripts/package.sh
+
+# Copy rendered icons and screenshots into the website
+site-assets: build
+    mkdir -p docs/assets
+    cp build/assets/icon-*.png build/assets/mini-*.png docs/assets/
+
+# Remove build output
+clean:
+    rm -rf .build build
