@@ -63,6 +63,14 @@ enum MainMenu {
         ])
         NSApp.windowsMenu = window
 
+        // Help → GitHub Issues, prefilled with version details.
+        NSApp.helpMenu = main.addSubmenu("Help", [
+            item("Report a Problem…", #selector(AppDelegate.reportProblem(_:)), target: app),
+            item("Request a Feature…", #selector(AppDelegate.requestFeature(_:)), target: app),
+            .separator(),
+            item("Yampir Website", #selector(AppDelegate.openWebsite(_:)), target: app),
+        ])
+
         return main
     }
 

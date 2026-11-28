@@ -37,6 +37,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     @objc func checkForUpdates(_ sender: Any?) { updater.checkNow() }
     @objc func toggleOpenAtLogin(_ sender: Any?) { LoginItem.toggle() }
+    @objc func reportProblem(_ sender: Any?) { Support.reportProblem() }
+    @objc func requestFeature(_ sender: Any?) { Support.requestFeature() }
+    @objc func openWebsite(_ sender: Any?) { Support.openWebsite() }
     @objc func toggleGlobalShortcuts(_ sender: Any?) { hotKeys.isEnabled.toggle() }
 
     // Closing the window only hides it, so music keeps playing.
