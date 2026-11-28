@@ -8,6 +8,7 @@ enum MainMenu {
 
         main.addSubmenu("Yampir", [
             item("About Yampir", #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
+            item("Check for Updates…", #selector(AppDelegate.checkForUpdates(_:)), target: app),
             .separator(),
             item("Hide Yampir", #selector(NSApplication.hide(_:)), "h"),
             item("Hide Others", #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),

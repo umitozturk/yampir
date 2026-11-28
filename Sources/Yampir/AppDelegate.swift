@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private var system: SystemNowPlaying!
     private var mini: MiniPlayerController!
     private var widget: WidgetBridge!
+    private let updater = Updater()
 
     private var player: PlayerWebView { window.webView }
 
@@ -29,7 +30,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         apply(theme)
         window.makeKeyAndOrderFront(nil)
         NSApp.activate()
+        updater.start()
     }
+
+    @objc func checkForUpdates(_ sender: Any?) { updater.checkNow() }
 
     // Closing the window only hides it, so music keeps playing.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
