@@ -7,7 +7,7 @@ A tiny native Mac app for YouTube Music. Under 1 MB.
 - Media keys, AirPods and Control Center
 - Three looks: Swiss (default), Night Shift, Vinyl — View → Theme
 
-Website: https://umitozturk.net/yampir
+Website: https://umitozturk.github.io/yampir
 
 Not affiliated with YouTube or Google. Yampir shows music.youtube.com in a native window; it doesn't download or modify streams.
 
