@@ -1,0 +1,60 @@
+# Builds Yampir for Windows (x64 and arm64) and its installers.
+# Each run uploads Yampir-Setup-<arch>.exe as an artifact for testing.
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ['windows/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            platform: x64
+            runner: windows-latest
+          - arch: arm64
+            platform: ARM64
+            runner: windows-11-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish
+        run: >
+          dotnet publish windows/Yampir/Yampir.csproj -c Release
+          -r win-${{ matrix.arch }} -p:Platform=${{ matrix.platform }} -o publish
+
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path windows/Yampir/Yampir.csproj -Pattern '<Version>(.+)</Version>').Matches[0].Groups[1].Value
+          "value=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Installer
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" `
+            /DAppVersion=${{ steps.version.outputs.value }} /DArch=${{ matrix.arch }} `
+            "/DSourceDir=$PWD\publish" windows\installer\Yampir.iss
+
+      - name: Size
+        shell: pwsh
+        run: |
+          "{0:N1} MB publish folder" -f ((Get-ChildItem publish -Recurse | Measure-Object Length -Sum).Sum / 1MB)
+          Get-ChildItem windows/installer/output | ForEach-Object { "{0}: {1:N1} MB" -f $_.Name, ($_.Length / 1MB) }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Yampir-Setup-${{ matrix.arch }}
+          path: windows/installer/output/Yampir-Setup-${{ matrix.arch }}.exe
