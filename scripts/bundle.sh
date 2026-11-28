@@ -26,7 +26,7 @@ rm -rf build/widget && mkdir -p build/widget
 printf '["AppIntent","EntityQuery","AppEntity","TransientEntity","AppEnum","AppShortcutsProvider","AnyResolverProviding","AppIntentsPackage","DynamicOptionsProvider"]' > build/widget/protocols.json
 for arch in arm64 x86_64; do
   swiftc -O -wmo -parse-as-library -swift-version 6 -target "$arch-apple-macos14.0" \
-    -application-extension -module-name YampirWidget \
+    -application-extension -module-name YampirWidget -Xlinker -e -Xlinker _NSExtensionMain \
     -emit-const-values-path "build/widget/YampirWidget-$arch.swiftconstvalues" \
     -Xfrontend -const-gather-protocols-file -Xfrontend build/widget/protocols.json \
     "${WIDGET_SRC[@]}" -o "build/widget/YampirWidget-$arch"
