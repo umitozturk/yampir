@@ -15,6 +15,8 @@
     <UseWinUI>true</UseWinUI>
     <!-- No MSIX: a plain installer, no store, no certificate. -->
     <WindowsPackageType>None</WindowsPackageType>
+    <!-- Still generate Yampir.pri: WinUI finds its control styles through it. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <SelfContained>true</SelfContained>
     <!-- Native AOT keeps the download small. -->

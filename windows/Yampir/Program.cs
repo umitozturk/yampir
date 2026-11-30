@@ -10,14 +10,23 @@ public static partial class Program
     [STAThread]
     public static void Main()
     {
-        WinRT.ComWrappersSupport.InitializeComWrappers();
-        if (RedirectToRunningInstance()) return;
-        Application.Start(p =>
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => CrashLog.Write(e.ExceptionObject as Exception);
+        try
         {
-            SynchronizationContext.SetSynchronizationContext(
-                new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));
-            _ = new App();
-        });
+            WinRT.ComWrappersSupport.InitializeComWrappers();
+            if (RedirectToRunningInstance()) return;
+            Application.Start(p =>
+            {
+                SynchronizationContext.SetSynchronizationContext(
+                    new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));
+                _ = new App();
+            });
+        }
+        catch (Exception e)
+        {
+            CrashLog.Write(e);
+            throw;
+        }
     }
 
     /// One Yampir at a time: a second launch hands over to the running one (which shows its
