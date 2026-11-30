@@ -16,13 +16,20 @@ public static class Settings
         set => Write("theme", value.Id());
     }
 
+    /// The one-time "still playing in the tray" notice has been shown.
+    public static bool TrayNoticeShown
+    {
+        get => Read()?["trayNoticeShown"]?.GetValue<bool>() ?? false;
+        set => Write("trayNoticeShown", value);
+    }
+
     private static JsonObject? Read()
     {
         try { return JsonNode.Parse(File.ReadAllText(FilePath)) as JsonObject; }
         catch { return null; }
     }
 
-    private static void Write(string key, string value)
+    private static void Write(string key, JsonNode? value)
     {
         var o = Read() ?? new JsonObject();
         o[key] = value;

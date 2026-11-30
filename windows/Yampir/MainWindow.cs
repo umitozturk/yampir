@@ -19,11 +19,18 @@ public sealed partial class MainWindow : Window
 
     private readonly WebView2 web = new();
     private readonly Image loading = new() { Stretch = Stretch.UniformToFill };
-    private readonly Theme theme;
+    private Theme theme;
+    private string? scriptId;
     private bool loadingHidden;
-    private HotKeys? hotKeys;
 
-    private nint Hwnd => Win32Interop.GetWindowFromWindowId(AppWindow.Id);
+    /// Set by App before it exits, so Closing lets the window go.
+    public bool Quitting { get; set; }
+    public NowPlaying NowPlaying { get; private set; } = NowPlaying.Empty;
+    public event Action<NowPlaying>? NowPlayingChanged;
+    /// The close button was pressed; App decides between hiding to the tray and quitting.
+    public event Action? CloseRequested;
+
+    public nint Hwnd => Win32Interop.GetWindowFromWindowId(AppWindow.Id);
 
     public MainWindow()
     {
@@ -43,7 +50,7 @@ public sealed partial class MainWindow : Window
         bar.ButtonHoverBackgroundColor = ColorHelper.FromArgb(0x26, 0xFF, 0xFF, 0xFF);
         bar.ButtonPressedBackgroundColor = ColorHelper.FromArgb(0x40, 0xFF, 0xFF, 0xFF);
 
-        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
+        AppWindow.SetIcon(theme.IconPath());
         PlaceOnScreen();
 
         loading.Source = new BitmapImage(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", $"loading-{theme.Id()}.png")));
@@ -54,11 +61,18 @@ public sealed partial class MainWindow : Window
         Content = root;
         SetTitleBar(noDragStrip);
 
-        hotKeys = new HotKeys(Hwnd, key => _ = Run(key switch
+        AppWindow.Closing += (_, e) =>
         {
-            HotKeys.Key.Next => "next",
-            HotKeys.Key.Previous => "previous",
-            _ => "toggle",
+            if (Quitting) return;
+            e.Cancel = true;
+            CloseRequested?.Invoke();
+        };
+
+        HotKeys.Register(Hwnd, key => _ = Run(key switch
+        {
+            HotKeys.Key.Next => "next()",
+            HotKeys.Key.Previous => "previous()",
+            _ => "toggle()",
         }));
 
         _ = InitAsync();
@@ -84,10 +98,24 @@ public sealed partial class MainWindow : Window
         Activate();
     }
 
-    /// Calls one of the page's player controls (window.__yampir in Injected).
-    private async Task Run(string command)
+    public void Hide() => AppWindow.Hide();
+
+    /// Calls one of the page's player controls (window.__yampir in Injected), e.g. "toggle()" or "seek(42)".
+    public async Task Run(string call)
     {
-        if (web.CoreWebView2 is { } core) await core.ExecuteScriptAsync($"window.__yampir && window.__yampir.{command}()");
+        if (web.CoreWebView2 is { } core) await core.ExecuteScriptAsync($"window.__yampir && window.__yampir.{call}");
+    }
+
+    /// Switches the look live: page colours (now and after reloads), window icon, loading screen.
+    public async Task ApplyTheme(Theme t)
+    {
+        theme = t;
+        AppWindow.SetIcon(t.IconPath());
+        loading.Source = new BitmapImage(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", $"loading-{t.Id()}.png")));
+        if (web.CoreWebView2 is not { } core) return;
+        if (scriptId is not null) core.RemoveScriptToExecuteOnDocumentCreated(scriptId);
+        scriptId = await core.AddScriptToExecuteOnDocumentCreatedAsync(Injected.Script(t));
+        await Run($"setTheme({Injected.Literal(Injected.ThemeCss(t))})");
     }
 
     private async Task InitAsync()
@@ -101,7 +129,7 @@ public sealed partial class MainWindow : Window
         core.Settings.IsStatusBarEnabled = false;
         core.Settings.AreDevToolsEnabled = false;
         core.Settings.IsZoomControlEnabled = false;
-        await core.AddScriptToExecuteOnDocumentCreatedAsync(Injected.Script(theme));
+        scriptId = await core.AddScriptToExecuteOnDocumentCreatedAsync(Injected.Script(theme));
 
         core.WebMessageReceived += OnMessage;
         core.NewWindowRequested += (_, e) => { e.Handled = true; OpenExternal(e.Uri); };
@@ -121,6 +149,14 @@ public sealed partial class MainWindow : Window
         {
             case "ready":
                 HideLoading();
+                break;
+            case "nowPlaying":
+                var b = root.GetProperty("body");
+                NowPlaying = new NowPlaying(
+                    b.GetProperty("title").GetString() ?? "", b.GetProperty("artist").GetString() ?? "",
+                    b.GetProperty("artwork").GetString() ?? "", b.GetProperty("position").GetDouble(),
+                    b.GetProperty("duration").GetDouble(), b.GetProperty("playing").GetBoolean());
+                NowPlayingChanged?.Invoke(NowPlaying);
                 break;
             case "drag":
                 if (root.GetProperty("body").GetString() == "double") ToggleMaximize();
@@ -184,7 +220,21 @@ internal static unsafe partial class Native
     private const nint HTCAPTION = 2;
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct POINT { public int X, Y; }
+    public struct POINT { public int X, Y; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct RECT
+    {
+        public int Left, Top, Right, Bottom;
+        public readonly bool IsEmpty => Right <= Left || Bottom <= Top;
+    }
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool SetForegroundWindow(nint hwnd);
+
+    [LibraryImport("dwmapi.dll")]
+    public static partial int DwmSetWindowAttribute(nint hwnd, uint attribute, ref int value, uint size);
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -192,11 +242,11 @@ internal static unsafe partial class Native
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool GetCursorPos(out POINT p);
+    public static partial bool GetCursorPos(out POINT p);
 
     [LibraryImport("user32.dll", EntryPoint = "PostMessageW")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool PostMessage(nint hWnd, uint msg, nint wParam, nint lParam);
+    public static partial bool PostMessage(nint hWnd, uint msg, nint wParam, nint lParam);
 
     /// Same trick other WebView2 apps use: let go of the mouse and tell Windows the press
     /// was on the caption, so it runs its own move loop (with snapping).
