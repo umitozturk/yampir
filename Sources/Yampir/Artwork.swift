@@ -160,11 +160,25 @@ struct Record: View {
 // MARK: App icon
 
 /// macOS icon on the standard 1024 grid: 824pt rounded square, soft shadow.
+/// `windows`: the same artwork filling the whole square (Windows icons have no margin or shadow).
 struct AppIcon: View {
     let theme: Theme
+    var windows = false
     private let shape = RoundedRectangle(cornerRadius: 185, style: .continuous)
 
     var body: some View {
+        if windows {
+            content
+                .frame(width: 824, height: 824)
+                .clipShape(RoundedRectangle(cornerRadius: 150, style: .continuous))
+                .scaleEffect(1024 / 824)
+                .frame(width: 1024, height: 1024)
+        } else {
+            mac
+        }
+    }
+
+    private var mac: some View {
         content
             .frame(width: 824, height: 824)
             .overlay(

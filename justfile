@@ -20,9 +20,11 @@ site-assets: build
     for t in swiss night vinyl; do cp build/assets/loading-$t.png docs/assets/; done
     ./scripts/render-widgets.sh
 
-# Copy the Windows loading screens into the Windows app
+# Copy the Windows loading screens and icons into the Windows app
 windows-assets: build
     for t in swiss night vinyl; do cp build/assets/loading-$t-windows.png windows/Yampir/Assets/loading-$t.png; done
+    for t in swiss night vinyl; do ./scripts/make-ico.py windows/Yampir/Assets/icon-$t.ico build/assets/win-icon-$t-{16,20,24,32,40,48,64,256}.png; done
+    cp windows/Yampir/Assets/icon-swiss.ico windows/Yampir/Assets/AppIcon.ico
 
 # Remove build output
 clean:

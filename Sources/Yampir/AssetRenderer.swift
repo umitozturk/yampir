@@ -31,6 +31,10 @@ enum AssetRenderer {
                       scale: 2, to: dir.appendingPathComponent("mini-\(theme.rawValue).png"))
             try write(LoadingView(theme: theme, animated: false).frame(width: 960, height: 600),
                       scale: 1, to: dir.appendingPathComponent("loading-\(theme.rawValue).png"))
+            for size in [16, 20, 24, 32, 40, 48, 64, 256] {
+                try write(AppIcon(theme: theme, windows: true), scale: CGFloat(size) / 1024,
+                          to: dir.appendingPathComponent("win-icon-\(theme.rawValue)-\(size).png"))
+            }
             try write(LoadingView(theme: theme, animated: false, platform: "Windows").frame(width: 960, height: 600),
                       scale: 1, to: dir.appendingPathComponent("loading-\(theme.rawValue)-windows.png"))
         }
