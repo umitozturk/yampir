@@ -1,12 +1,17 @@
 # Builds Yampir for Windows (x64 and arm64) and its installers.
 # Each run uploads Yampir-Setup-<arch>.exe as an artifact for testing.
+# A version tag (vX.Y.Z) also attaches both installers to that GitHub release.
 name: Windows
 
 on:
   push:
     branches: [main]
     paths: ['windows/**', '.github/workflows/windows.yml']
+    tags: ['v*']
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -58,3 +63,17 @@ jobs:
         with:
           name: Yampir-Setup-${{ matrix.arch }}
           path: windows/installer/output/Yampir-Setup-${{ matrix.arch }}.exe
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The release (with the Mac DMG) is created right after the tag is pushed; wait for it.
+          for ($i = 0; $i -lt 30; $i++) {
+            gh release view $env:GITHUB_REF_NAME -R $env:GITHUB_REPOSITORY *> $null
+            if ($LASTEXITCODE -eq 0) { break }
+            Start-Sleep 20
+          }
+          gh release upload $env:GITHUB_REF_NAME windows/installer/output/Yampir-Setup-${{ matrix.arch }}.exe --clobber -R $env:GITHUB_REPOSITORY
