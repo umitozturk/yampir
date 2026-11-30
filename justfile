@@ -16,8 +16,13 @@ dmg: build
 # Copy rendered icons and screenshots into the website
 site-assets: build
     mkdir -p docs/assets
-    cp build/assets/icon-*.png build/assets/mini-*.png build/assets/loading-*.png docs/assets/
+    cp build/assets/icon-*.png build/assets/mini-*.png docs/assets/
+    for t in swiss night vinyl; do cp build/assets/loading-$t.png docs/assets/; done
     ./scripts/render-widgets.sh
+
+# Copy the Windows loading screens into the Windows app
+windows-assets: build
+    for t in swiss night vinyl; do cp build/assets/loading-$t-windows.png windows/Yampir/Assets/loading-$t.png; done
 
 # Remove build output
 clean:

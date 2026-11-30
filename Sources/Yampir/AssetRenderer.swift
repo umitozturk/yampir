@@ -31,6 +31,8 @@ enum AssetRenderer {
                       scale: 2, to: dir.appendingPathComponent("mini-\(theme.rawValue).png"))
             try write(LoadingView(theme: theme, animated: false).frame(width: 960, height: 600),
                       scale: 1, to: dir.appendingPathComponent("loading-\(theme.rawValue).png"))
+            try write(LoadingView(theme: theme, animated: false, platform: "Windows").frame(width: 960, height: 600),
+                      scale: 1, to: dir.appendingPathComponent("loading-\(theme.rawValue)-windows.png"))
         }
         ThemeStore.shared.current = .swiss
     }

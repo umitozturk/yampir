@@ -4,6 +4,8 @@ import SwiftUI
 struct LoadingView: View {
     let theme: Theme
     var animated = true
+    /// Shown under the name on the Swiss poster; the Windows app's screens are rendered with "Windows".
+    var platform = "macOS"
     @State private var on = false
 
     var body: some View {
@@ -48,7 +50,7 @@ struct LoadingView: View {
             Rectangle().fill(theme.accent).frame(width: block, height: size.height)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Yampir").font(.system(size: 17, weight: .bold))
-                Text("YouTube Music for macOS").font(.system(size: 17))
+                Text("YouTube Music for \(platform)").font(.system(size: 17))
             }
             .foregroundStyle(ink)
             .offset(x: size.width * 0.38 + margin, y: margin + 14)

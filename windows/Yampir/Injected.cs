@@ -94,6 +94,8 @@ public static class Injected
             const t = e.target;
             const inBar = !!(t.closest && t.closest('ytmusic-nav-bar, #nav-bar-background'));
             const onControl = !!(t.closest && t.closest(interactive));
+            // The window buttons float over the top right; a press there must never start a drag.
+            if (e.clientX > window.innerWidth - 150) return;
             if (inBar && !onControl) { e.preventDefault(); post('drag', e.detail >= 2 ? 'double' : 'start'); }
           }, true);
 

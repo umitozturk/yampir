@@ -7,9 +7,13 @@ namespace Yampir;
 
 public static partial class Program
 {
+    public const string AppUserModelId = "Yampir.Yampir";
+
     [STAThread]
     public static void Main()
     {
+        // Same ID as the Start menu shortcut (installer), so Windows shows "Yampir" in the media flyout.
+        SetCurrentProcessExplicitAppUserModelID(AppUserModelId);
         AppDomain.CurrentDomain.UnhandledException += (_, e) => CrashLog.Write(e.ExceptionObject as Exception);
         try
         {
@@ -47,6 +51,9 @@ public static partial class Program
         CoWaitForMultipleObjects(0, uint.MaxValue, 1, [handle], out _);
         return true;
     }
+
+    [LibraryImport("shell32.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial int SetCurrentProcessExplicitAppUserModelID(string id);
 
     [LibraryImport("ole32.dll")]
     private static partial int CoWaitForMultipleObjects(uint flags, uint timeout, uint count, nint[] handles, out uint index);

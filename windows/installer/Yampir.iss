@@ -45,8 +45,9 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Icons]
-Name: "{userprograms}\Yampir"; Filename: "{app}\Yampir.exe"
-Name: "{userdesktop}\Yampir"; Filename: "{app}\Yampir.exe"; Tasks: desktopicon
+; AppUserModelID must match Program.AppUserModelId (media flyout shows the app's name and icon).
+Name: "{userprograms}\Yampir"; Filename: "{app}\Yampir.exe"; AppUserModelID: "Yampir.Yampir"
+Name: "{userdesktop}\Yampir"; Filename: "{app}\Yampir.exe"; AppUserModelID: "Yampir.Yampir"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\Yampir.exe"; Description: "Open Yampir"; Flags: nowait postinstall skipifsilent

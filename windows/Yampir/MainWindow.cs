@@ -21,7 +21,6 @@ public sealed partial class MainWindow : Window
     private readonly Image loading = new() { Stretch = Stretch.UniformToFill };
     private readonly Theme theme;
     private bool loadingHidden;
-    private bool isPlaying;
     private HotKeys? hotKeys;
 
     private nint Hwnd => Win32Interop.GetWindowFromWindowId(AppWindow.Id);
@@ -45,7 +44,7 @@ public sealed partial class MainWindow : Window
         bar.ButtonPressedBackgroundColor = ColorHelper.FromArgb(0x40, 0xFF, 0xFF, 0xFF);
 
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
-        AppWindow.Resize(new Windows.Graphics.SizeInt32(1280, 840));
+        PlaceOnScreen();
 
         loading.Source = new BitmapImage(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", $"loading-{theme.Id()}.png")));
         var root = new Grid { Background = new SolidColorBrush(Colors.Black) };
@@ -55,15 +54,6 @@ public sealed partial class MainWindow : Window
         Content = root;
         SetTitleBar(noDragStrip);
 
-        // Closing while music plays only hides the window, so the music keeps going.
-        // Opening Yampir again brings it back (see App). Closing while paused quits.
-        AppWindow.Closing += (_, e) =>
-        {
-            if (!isPlaying) return;
-            e.Cancel = true;
-            AppWindow.Hide();
-        };
-
         hotKeys = new HotKeys(Hwnd, key => _ = Run(key switch
         {
             HotKeys.Key.Next => "next",
@@ -72,6 +62,18 @@ public sealed partial class MainWindow : Window
         }));
 
         _ = InitAsync();
+    }
+
+    /// 16:10 like the loading screen, as big as 1280x800 but never more than 80% of the screen, centred.
+    private void PlaceOnScreen()
+    {
+        var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        var scale = Native.GetDpiForWindow(Hwnd) / 96.0;
+        var width = Math.Min(1280 * scale, area.Width * 0.8);
+        var height = Math.Min(width * 10 / 16, area.Height * 0.8);
+        width = height * 16 / 10;
+        AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(
+            area.X + (area.Width - (int)width) / 2, area.Y + (area.Height - (int)height) / 2, (int)width, (int)height));
     }
 
     /// Brings the window back, e.g. when Yampir is opened again while it's already running.
@@ -119,9 +121,6 @@ public sealed partial class MainWindow : Window
         {
             case "ready":
                 HideLoading();
-                break;
-            case "nowPlaying":
-                isPlaying = root.GetProperty("body").GetProperty("playing").GetBoolean();
                 break;
             case "drag":
                 if (root.GetProperty("body").GetString() == "double") ToggleMaximize();
@@ -174,6 +173,9 @@ internal static unsafe partial class Native
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool SetWindowSubclass(nint hWnd,
         delegate* unmanaged[Stdcall]<nint, uint, nint, nint, nuint, nuint, nint> proc, nuint id, nuint refData);
+
+    [LibraryImport("user32.dll")]
+    public static partial uint GetDpiForWindow(nint hWnd);
 
     [LibraryImport("comctl32.dll")]
     public static partial nint DefSubclassProc(nint hWnd, uint msg, nint wParam, nint lParam);
