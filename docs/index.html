@@ -109,6 +109,29 @@ figcaption { font-size: 15px; color: var(--muted); }
 .list b { font-size: 20px; letter-spacing: -0.01em; }
 .list span { font-size: 17px; color: var(--muted); }
 
+/* Feedback */
+.feedback { padding-block: 96px; }
+.feedback .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 32px 64px; align-items: start; }
+.feedback p { margin: 20px 0 0; font-size: 20px; max-width: 34ch; }
+.form { display: grid; gap: 18px; }
+.kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.kinds label { cursor: pointer; }
+.kinds input { position: absolute; opacity: 0; pointer-events: none; }
+.kinds span { display: inline-block; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; font-weight: 600; font-size: 16px; }
+.kinds input:checked + span { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.kinds input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; }
+.field { display: grid; gap: 6px; font-size: 15px; font-weight: 600; }
+.field i { font-style: normal; font-weight: 400; color: var(--muted); }
+.field textarea, .field input, .field select { font: 17px/1.45 var(--sans); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: min(var(--radius), 12px); padding: 12px 14px; width: 100%; }
+.field textarea { resize: vertical; min-height: 130px; }
+.field :focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; }
+.honey { position: absolute; left: -9999px; width: 1px; height: 1px; }
+.send { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.send .btn { border: 0; cursor: pointer; font-family: inherit; }
+.send .btn[disabled] { opacity: .6; cursor: default; }
+.status { font-size: 16px; color: var(--muted); }
+
 /* Support */
 .support { padding-block: 96px; }
 .support .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px 48px; align-items: end; }
@@ -144,6 +167,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
   .mini { max-width: 260px; justify-self: start; }
   .list { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .install .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .feedback { padding-block: 64px; }
+  .feedback .wrap { grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); }
   .support { padding-block: 64px; }
   .support .wrap { grid-template-columns: minmax(0, 1fr); }
 }
@@ -207,7 +233,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
           <figcaption>The widget on your desktop.</figcaption>
         </figure>
       </div>
-      <p class="looks-note">Swiss is the default. On the Mac, switch in View → Theme, and the Dock icon changes with it.</p>
+      <p class="looks-note">Swiss is the default. Switch in View → Theme on the Mac, or right-click the tray icon → Look on Windows. The app icon changes with it.</p>
     </div>
   </section>
 
@@ -218,10 +244,46 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
         <li><b>Media keys and shortcuts</b><span>Your keyboard and headphones just work, and ⌃⌥⌘P on Mac or Ctrl+Alt+P on Windows plays or pauses from any app.</span></li>
         <li><b>Stays signed in</b><span>Your library, playlists and Premium, as usual.</span></li>
         <li><b>Feels like a real app</b><span>No browser tabs, no address bar, edge to edge.</span></li>
-        <li><b>Mini player in the menu bar</b><span>Play, skip and scrub without opening the window. Mac only, for now.</span></li>
-        <li><b>Keeps playing when you close it</b><span>Click the Dock icon to bring it back, or have it open at login. Mac only, for now.</span></li>
+        <li><b>A mini player</b><span>Play, skip and scrub from the menu bar on Mac or the tray on Windows, without opening the window.</span></li>
+        <li><b>Keeps playing when you close it</b><span>Bring it back from the Dock or the tray. On the Mac it can also open at login.</span></li>
         <li><b>A widget for your desktop</b><span>See what's playing, pause or skip from the desktop. Mac only.</span></li>
       </ul>
+    </div>
+  </section>
+
+  <section class="feedback" id="feedback">
+    <div class="wrap">
+      <div>
+        <h2>Tell me what you think.</h2>
+        <p>Something broken, something missing, or an idea for the next version? It goes straight to me, and I read every message.</p>
+      </div>
+      <form class="form" action="https://formsubmit.co/ozturkumit34@gmail.com" method="POST">
+        <div class="kinds" role="radiogroup" aria-label="Kind of message">
+          <label><input type="radio" name="kind" value="Feedback" checked><span>Feedback</span></label>
+          <label><input type="radio" name="kind" value="Feature request"><span>Request a feature</span></label>
+          <label><input type="radio" name="kind" value="Problem"><span>Report a problem</span></label>
+        </div>
+        <label class="field"><span>Message</span>
+          <textarea name="message" rows="5" required placeholder="What's on your mind?"></textarea>
+        </label>
+        <div class="row">
+          <label class="field"><span>Your email <i>(optional, if you'd like a reply)</i></span>
+            <input type="email" name="email" autocomplete="email" placeholder="you@example.com">
+          </label>
+          <label class="field"><span>System <i>(optional)</i></span>
+            <select name="system"><option value="">Choose</option><option>Mac</option><option>Windows</option></select>
+          </label>
+        </div>
+        <input type="hidden" name="_subject" value="Yampir: new message from the website">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_next" value="https://umitozturk.github.io/yampir/?sent=1#feedback">
+        <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="send">
+          <button class="btn" type="submit">Send</button>
+          <span class="status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
     </div>
   </section>
 
@@ -282,6 +344,33 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
   }
   document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => setLook(b.dataset.set)));
   try { setLook(localStorage.getItem('look') || 'swiss'); } catch (_) {}
+
+  // Feedback: send without leaving the page (FormSubmit's AJAX endpoint); the plain form post is the fallback.
+  const form = document.querySelector('.form');
+  const status = form.querySelector('.status');
+  if (new URLSearchParams(location.search).has('sent')) status.textContent = 'Thanks, your message is on its way.';
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const button = form.querySelector('button');
+    button.disabled = true;
+    status.textContent = 'Sending…';
+    try {
+      const data = Object.fromEntries(new FormData(form));
+      data._subject = `Yampir: ${data.kind}`;
+      if (data.email) data._replyto = data.email;
+      const r = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
+      form.reset();
+      status.textContent = 'Thanks, your message is on its way.';
+    } catch (_) {
+      status.textContent = "Couldn't send it. Please try again in a moment.";
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   // Download: the visitor's system first. Windows on Arm gets the Arm installer when the browser says so.
   (async () => {
