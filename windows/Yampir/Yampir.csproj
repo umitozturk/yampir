@@ -6,7 +6,7 @@
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>Yampir</RootNamespace>
     <AssemblyName>Yampir</AssemblyName>
-    <Version>0.4.0</Version>
+    <Version>0.4.1</Version>
     <Product>Yampir</Product>
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
