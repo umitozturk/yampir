@@ -1,6 +1,4 @@
-# Yampir
-
-A tiny native Mac app for YouTube Music. Under 1 MB.
+# Yampir - A tiny native Mac app for YouTube Music.
 
 - Edge-to-edge window, real Mac menus, keeps playing when you close it
 - Menu-bar mini player
