@@ -33,3 +33,7 @@ gh release create vX.Y.Z build/Yampir.dmg --title "Yampir X.Y.Z"
 ```
 
 Pushing the tag builds the Windows installers and attaches them to the release. The website's download buttons point at the latest release's files.
+
+## License
+
+[GPL-3.0](LICENSE). You can use, change and share Yampir; copies and changed versions must stay open source under the same license.
