@@ -353,13 +353,17 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
     e.preventDefault();
     const button = form.querySelector('button');
     button.disabled = true;
-    status.textContent = 'Sending…';
+    status.textContent = 'Sending… this can take a few seconds.';
+    // FormSubmit can be slow; give up after 45 seconds instead of spinning forever.
+    const timeout = new AbortController();
+    const timer = setTimeout(() => timeout.abort(), 45000);
     try {
       const data = Object.fromEntries(new FormData(form));
       data._subject = `Yampir: ${data.kind}`;
       if (data.email) data._replyto = data.email;
       const r = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
         method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data),
+        signal: timeout.signal,
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
@@ -368,6 +372,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
     } catch (_) {
       status.textContent = "Couldn't send it. Please try again in a moment.";
     } finally {
+      clearTimeout(timer);
       button.disabled = false;
     }
   });
